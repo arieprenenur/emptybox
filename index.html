@@ -364,7 +364,21 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="disposal-box-type" class="block text-xs font-semibold text-slate-700 mb-1.5">Tipe Box *</label>
-                            <select id="disposal-box-type" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none"></select>
+                            <div class="relative box-searchable-wrapper">
+                                <div class="relative">
+                                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                    <input type="text" id="disposal-box-search" autocomplete="off" placeholder="Ketik / pilih tipe box..."
+                                        onfocus="openBoxDropdown(this)"
+                                        oninput="filterBoxDropdown(this)"
+                                        onblur="handleBoxInputBlur(this)"
+                                        class="box-search-input w-full rounded-xl border border-slate-300 bg-white pl-8 pr-8 py-2.5 text-sm font-medium uppercase focus:border-red-600 focus:outline-none">
+                                    <button type="button" onmousedown="clearBoxSearch(event, this)" class="hidden box-clear-btn text-slate-400 hover:text-slate-700 absolute right-2.5 top-1/2 -translate-y-1/2 p-1" title="Hapus pilihan">
+                                        <i class="fa-solid fa-xmark text-xs"></i>
+                                    </button>
+                                </div>
+                                <input type="hidden" id="disposal-box-type" class="box-type" required>
+                                <div class="box-dropdown-list hidden absolute z-30 left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl divide-y divide-slate-100 text-sm"></div>
+                            </div>
                         </div>
                         <div>
                             <label for="disposal-qty" class="block text-xs font-semibold text-slate-700 mb-1.5">Kuantitas (Pcs) *</label>
@@ -378,11 +392,11 @@
                     </div>
 
                     <div>
-                        <label for="disposal-photo" class="block text-xs font-semibold text-slate-700 mb-1.5">Foto Bukti Kerusakan (Otomatis Kompresi) *</label>
-                        <input type="file" id="disposal-photo" accept="image/*" capture="environment" required class="w-full rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-600 file:text-white hover:file:bg-red-700 cursor-pointer">
-                        <div id="image-preview-container" class="mt-3 flex flex-col items-center">
-                            <img id="image-preview" src="#" alt="Pratinjau Foto" class="hidden max-h-48 rounded-xl border border-slate-200 shadow-sm object-contain">
-                            <p id="compression-status" class="text-xs font-medium text-slate-500 mt-1.5"></p>
+                        <label for="disposal-photo" class="block text-xs font-semibold text-slate-700 mb-1.5">Foto Bukti Kerusakan (Bisa pilih lebih dari 1 foto, otomatis kompresi) *</label>
+                        <input type="file" id="disposal-photo" accept="image/*" multiple required class="w-full rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-600 file:text-white hover:file:bg-red-700 cursor-pointer">
+                        <div id="image-preview-container" class="mt-3 space-y-2">
+                            <div id="image-preview-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                            <p id="compression-status" class="text-xs font-medium text-slate-500 text-center"></p>
                         </div>
                     </div>
 
@@ -445,15 +459,19 @@
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
                     <h3 class="font-bold text-slate-900 flex items-center gap-2">
                         <i class="fa-brands fa-whatsapp text-emerald-600"></i>
-                        <span>Nomor WA Laporan Default</span>
+                        <span>Daftar Nomor WA Tujuan</span>
                     </h3>
-                    <p class="text-xs text-slate-500">Nomor tujuan default (format internasional tanpa +, contoh: 6281234567890) saat kirim report via WhatsApp.</p>
-                    <div class="space-y-3">
-                        <input type="text" id="admin-default-wa" placeholder="62812xxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none">
-                        <button type="button" onclick="saveDefaultWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition">
-                            Simpan Nomor Default
-                        </button>
-                    </div>
+                    <p class="text-xs text-slate-500">Tambahkan satu atau lebih nomor tujuan WhatsApp (format internasional tanpa +, contoh: 6281234567890).</p>
+                    <form onsubmit="handleAddWaRecipient(event)" class="space-y-2">
+                        <input type="text" id="admin-wa-label" placeholder="Nama / Jabatan (misal: Leader FG)" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none">
+                        <div class="flex gap-2">
+                            <input type="text" id="admin-default-wa" placeholder="62812xxxxxxxx" required class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 py-2 rounded-xl transition">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </form>
+                    <ul id="admin-wa-list" class="divide-y divide-slate-100 max-h-48 overflow-y-auto text-xs"></ul>
                 </div>
             </div>
         </section>
@@ -575,8 +593,11 @@
             </div>
             <div class="p-5 space-y-4">
                 <div>
-                    <label for="wa-phone-input" class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Tujuan (Opsional - kosongkan untuk pilih kontak/grup di WA)</label>
-                    <input type="text" id="wa-phone-input" placeholder="Contoh: 6281234567890" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+                    <label for="wa-recipient-select" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Kontak / Nomor WhatsApp Tujuan</label>
+                    <select id="wa-recipient-select" onchange="onSelectWaRecipient()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-medium focus:border-emerald-600 focus:bg-white focus:outline-none mb-2">
+                        <option value="">-- Ketik Nomor Manual / Pilih di Aplikasi WA --</option>
+                    </select>
+                    <input type="text" id="wa-phone-input" placeholder="Atau ketik nomor tujuan: 6281234567890" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none">
                 </div>
                 <div>
                     <label for="wa-message-preview" class="block text-xs font-semibold text-slate-700 mb-1">Pratinjau Pesan Laporan</label>
@@ -712,10 +733,10 @@
         let appState = {
             users: ["Operator 1 - Budi", "Operator 2 - Andi", "Operator 3 - Siti"],
             boxTypes: ["BOX-A01", "BOX-B02", "BOX-C03", "PALLET-KBI"],
-            defaultWaNumber: localStorage.getItem('kbi_default_wa') || "6281234567890",
+            waRecipients: JSON.parse(localStorage.getItem('kbi_wa_recipients') || '[{"label":"Default Group / PIC","phone":"6281234567890"}]'),
             session: JSON.parse(localStorage.getItem('kbi_box_session') || 'null'),
             reportData: null,
-            disposalFileData: null,
+            disposalFiles: [],
             activeQRTarget: 'in',
             qrStream: null
         };
@@ -1123,52 +1144,198 @@
         }
 
         function populateBoxDropdowns() {
-            const disposalSelect = document.getElementById('disposal-box-type');
-            disposalSelect.innerHTML = '<option value="" disabled selected>-- Pilih Tipe Box --</option>';
-            appState.boxTypes.forEach(b => disposalSelect.add(new Option(b, b)));
+            const disposalHidden = document.getElementById('disposal-box-type');
+            const disposalSearch = document.getElementById('disposal-box-search');
+            if (disposalHidden && disposalSearch) {
+                const prevDisp = disposalHidden.value;
+                if (prevDisp && appState.boxTypes.includes(prevDisp)) {
+                    disposalSearch.value = prevDisp;
+                }
+                const wrapper = disposalSearch.closest('.box-searchable-wrapper');
+                if (wrapper) renderBoxDropdownOptions(wrapper, disposalSearch.value);
+            }
+
+            // Perbarui otomatis semua baris searchable box pada Stock IN & Stock OUT
+            document.querySelectorAll('#items-container-in .box-searchable-wrapper, #items-container-out .box-searchable-wrapper').forEach(wrapper => {
+                const searchInput = wrapper.querySelector('.box-search-input');
+                const hiddenInput = wrapper.querySelector('.box-type');
+                if (hiddenInput && hiddenInput.value && appState.boxTypes.includes(hiddenInput.value)) {
+                    searchInput.value = hiddenInput.value;
+                }
+                renderBoxDropdownOptions(wrapper, searchInput ? searchInput.value : '');
+            });
         }
 
+        function renderBoxDropdownOptions(wrapper, query = '') {
+            const listEl = wrapper.querySelector('.box-dropdown-list');
+            const hiddenInput = wrapper.querySelector('.box-type');
+            if (!listEl) return;
+
+            const q = String(query || '').trim().toUpperCase();
+            const selectedVal = hiddenInput ? hiddenInput.value : '';
+            const filtered = q
+                ? appState.boxTypes.filter(b => b.toUpperCase().includes(q))
+                : appState.boxTypes;
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400 italic">Tipe box "${q}" tidak ditemukan</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(b => {
+                const isSelected = b === selectedVal;
+                return `
+                    <button type="button" onmousedown="selectBoxOption(event, this, '${b.replace(/'/g, "\\'")}')"
+                        class="w-full text-left px-3.5 py-2 text-xs sm:text-sm flex items-center justify-between transition ${isSelected ? 'bg-blue-50 text-blue-900 font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium'}">
+                        <span>${b}</span>
+                        ${isSelected ? '<i class="fa-solid fa-check text-blue-600 text-xs"></i>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function openBoxDropdown(inputEl) {
+            const wrapper = inputEl.closest('.box-searchable-wrapper');
+            if (!wrapper) return;
+            // Tutup dropdown lain yang sedang terbuka
+            document.querySelectorAll('.box-dropdown-list').forEach(el => el.classList.add('hidden'));
+            renderBoxDropdownOptions(wrapper, '');
+            wrapper.querySelector('.box-dropdown-list')?.classList.remove('hidden');
+        }
+
+        function filterBoxDropdown(inputEl) {
+            const wrapper = inputEl.closest('.box-searchable-wrapper');
+            if (!wrapper) return;
+            const hiddenInput = wrapper.querySelector('.box-type');
+            const clearBtn = wrapper.querySelector('.box-clear-btn');
+            const typed = inputEl.value.trim().toUpperCase();
+
+            // Jika teks persis sama dengan master box, otomatis set nilai valid
+            const exactMatch = appState.boxTypes.find(b => b.toUpperCase() === typed);
+            if (hiddenInput) hiddenInput.value = exactMatch || '';
+            if (clearBtn) clearBtn.classList.toggle('hidden', inputEl.value.length === 0);
+
+            renderBoxDropdownOptions(wrapper, typed);
+            wrapper.querySelector('.box-dropdown-list')?.classList.remove('hidden');
+        }
+
+        function selectBoxOption(event, optionBtn, boxValue) {
+            event.preventDefault();
+            const wrapper = optionBtn.closest('.box-searchable-wrapper');
+            if (!wrapper) return;
+            const searchInput = wrapper.querySelector('.box-search-input');
+            const hiddenInput = wrapper.querySelector('.box-type');
+            const clearBtn = wrapper.querySelector('.box-clear-btn');
+            const listEl = wrapper.querySelector('.box-dropdown-list');
+
+            if (searchInput) searchInput.value = boxValue;
+            if (hiddenInput) hiddenInput.value = boxValue;
+            if (clearBtn) clearBtn.classList.remove('hidden');
+            if (listEl) listEl.classList.add('hidden');
+
+            // Pindahkan fokus otomatis ke input Qty di baris yang sama agar cepat diinput
+            const row = wrapper.closest('.item-row');
+            const qtyInput = row ? row.querySelector('.qty') : document.getElementById('disposal-qty');
+            if (qtyInput) qtyInput.focus();
+        }
+
+        function clearBoxSearch(event, btnEl) {
+            event.preventDefault();
+            const wrapper = btnEl.closest('.box-searchable-wrapper');
+            if (!wrapper) return;
+            const searchInput = wrapper.querySelector('.box-search-input');
+            const hiddenInput = wrapper.querySelector('.box-type');
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+            }
+            if (hiddenInput) hiddenInput.value = '';
+            btnEl.classList.add('hidden');
+            openBoxDropdown(searchInput);
+        }
+
+        function handleBoxInputBlur(inputEl) {
+            setTimeout(() => {
+                const wrapper = inputEl.closest('.box-searchable-wrapper');
+                if (!wrapper) return;
+                const hiddenInput = wrapper.querySelector('.box-type');
+                const listEl = wrapper.querySelector('.box-dropdown-list');
+                if (listEl) listEl.classList.add('hidden');
+
+                // Pastikan teks input selaras dengan pilihan valid dari MasterBox
+                if (hiddenInput && hiddenInput.value) {
+                    inputEl.value = hiddenInput.value;
+                } else {
+                    const exactMatch = appState.boxTypes.find(b => b.toUpperCase() === inputEl.value.trim().toUpperCase());
+                    if (exactMatch) {
+                        inputEl.value = exactMatch;
+                        if (hiddenInput) hiddenInput.value = exactMatch;
+                    } else {
+                        inputEl.value = '';
+                        wrapper.querySelector('.box-clear-btn')?.classList.add('hidden');
+                    }
+                }
+            }, 150);
+        }
+
+        // =========================================================================
+        // 8. DASHBOARD REPORT, GRAFIK & RINGKASAN TABEL
+        // =========================================================================
         function populateStaticFilters() {
             const monthSelect = document.getElementById('report-month');
             const yearSelect = document.getElementById('report-year');
-            const now = new Date();
-            const currentMonth = now.getMonth() + 1;
-            const currentYear = now.getFullYear();
+            if (!monthSelect || !yearSelect) return;
+
+            monthSelect.innerHTML = '';
+            yearSelect.innerHTML = '';
 
             MONTHS_ID.forEach((m, idx) => monthSelect.add(new Option(m, idx + 1)));
-            for (let i = 0; i < 4; i++) {
-                yearSelect.add(new Option(currentYear - i, currentYear - i));
+
+            const nowWIB = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+            const currentYear = nowWIB.getFullYear();
+            for (let y = currentYear + 1; y >= currentYear - 2; y--) {
+                yearSelect.add(new Option(y, y));
             }
 
-            monthSelect.value = currentMonth;
+            monthSelect.value = nowWIB.getMonth() + 1;
             yearSelect.value = currentYear;
 
-            document.getElementById('report-boxtype').addEventListener('change', updateReportViews);
+            document.getElementById('report-boxtype')?.addEventListener('change', updateReportViews);
         }
 
-        // =========================================================================
-        // 8. DASHBOARD REPORT, CHART & TABEL RINGKASAN
-        // =========================================================================
         async function fetchAndDisplayReport() {
-            const year = document.getElementById('report-year').value;
             const month = document.getElementById('report-month').value;
+            const year = document.getElementById('report-year').value;
             const btn = document.getElementById('view-report-btn');
 
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memuat...</span>';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memuat...</span>';
+            }
 
             const res = await callBackendAPI('getReportData', { year, month });
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-rotate"></i><span>Muat Ulang Data</span>';
 
-            if (res.status === 'success') {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-rotate"></i><span>Muat Ulang Data</span>';
+            }
+
+            if (res.status === 'success' && res.data) {
                 appState.reportData = res.data;
                 const boxFilter = document.getElementById('report-boxtype');
-                const prevVal = boxFilter.value;
+                const prevFilter = boxFilter.value;
+                const allTypes = Array.from(new Set([...appState.boxTypes, ...(res.data.boxTypes || [])])).sort();
+
                 boxFilter.innerHTML = '<option value="all">Semua Tipe Box</option>';
-                const combinedTypes = Array.from(new Set([...appState.boxTypes, ...(res.data.boxTypes || [])])).sort();
-                combinedTypes.forEach(t => boxFilter.add(new Option(t, t)));
-                if (combinedTypes.includes(prevVal)) boxFilter.value = prevVal;
+                allTypes.forEach(t => boxFilter.add(new Option(t, t)));
+                if (prevFilter === 'all' || allTypes.includes(prevFilter)) {
+                    boxFilter.value = prevFilter;
+                }
+
+                const periodBadge = document.getElementById('table-period-badge');
+                if (periodBadge) {
+                    periodBadge.textContent = `${MONTHS_ID[parseInt(month, 10) - 1]} ${year}`;
+                }
 
                 updateReportViews();
             } else {
@@ -1179,10 +1346,6 @@
         function updateReportViews() {
             if (!appState.reportData) return;
             const selectedBoxType = document.getElementById('report-boxtype').value;
-            const monthIdx = parseInt(document.getElementById('report-month').value, 10) - 1;
-            const year = document.getElementById('report-year').value;
-            document.getElementById('table-period-badge').textContent = `${MONTHS_ID[monthIdx]} ${year}`;
-
             updateSummaryCards(selectedBoxType);
             createMainChart(selectedBoxType);
             renderBoxSummaryTable();
@@ -1190,9 +1353,11 @@
 
         function updateSummaryCards(selectedBoxType) {
             const container = document.getElementById('report-summary-cards');
+            if (!container) return;
+
             let totalIn = 0, totalOut = 0, totalDisposal = 0;
 
-            if (selectedBoxType === 'all') {
+            if (selectedBoxType === 'all' && appState.reportData.summary) {
                 totalIn = appState.reportData.summary.totalIn || 0;
                 totalOut = appState.reportData.summary.totalOut || 0;
                 totalDisposal = appState.reportData.summary.totalDisposal || 0;
@@ -1207,54 +1372,39 @@
             }
 
             container.innerHTML = `
-                <div class="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl p-5 text-white shadow-sm relative overflow-hidden">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-emerald-100">Total Stock IN</p>
-                            <p class="text-3xl font-extrabold mt-1">${totalIn.toLocaleString('id-ID')}</p>
-                            <p class="text-[11px] text-emerald-100 mt-1">Box masuk area FG</p>
-                        </div>
-                        <div class="bg-white/20 p-3.5 rounded-2xl">
-                            <i class="fa-solid fa-arrow-down text-2xl"></i>
-                        </div>
+                <div class="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white rounded-2xl p-5 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-emerald-100">Total Stock IN</p>
+                        <p class="text-2xl sm:text-3xl font-extrabold mt-1">${totalIn.toLocaleString('id-ID')}</p>
+                        <p class="text-[11px] text-emerald-100 mt-1">Box masuk area FG</p>
+                    </div>
+                    <div class="bg-white/20 p-3.5 rounded-2xl">
+                        <i class="fa-solid fa-arrow-down text-2xl"></i>
                     </div>
                 </div>
 
-                <div class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl p-5 text-white shadow-sm relative overflow-hidden">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-orange-100">Total Stock OUT</p>
-                            <p class="text-3xl font-extrabold mt-1">${totalOut.toLocaleString('id-ID')}</p>
-                            <p class="text-[11px] text-orange-100 mt-1">Box keluar / pengiriman</p>
-                        </div>
-                        <div class="bg-white/20 p-3.5 rounded-2xl">
-                            <i class="fa-solid fa-arrow-up text-2xl"></i>
-                        </div>
+                <div class="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-2xl p-5 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-orange-100">Total Stock OUT</p>
+                        <p class="text-2xl sm:text-3xl font-extrabold mt-1">${totalOut.toLocaleString('id-ID')}</p>
+                        <p class="text-[11px] text-orange-100 mt-1">Box keluar / pengiriman</p>
+                    </div>
+                    <div class="bg-white/20 p-3.5 rounded-2xl">
+                        <i class="fa-solid fa-arrow-up text-2xl"></i>
                     </div>
                 </div>
 
-                <div id="disposal-card" class="bg-gradient-to-br from-red-600 to-rose-700 rounded-2xl p-5 text-white shadow-sm relative overflow-hidden ${totalDisposal > 0 ? 'cursor-pointer hover:scale-[1.01] transition' : ''}">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-red-100">Total Disposal (NG)</p>
-                            <p class="text-3xl font-extrabold mt-1">${totalDisposal.toLocaleString('id-ID')}</p>
-                            <p class="text-[11px] text-red-100 mt-1 flex items-center gap-1">
-                                ${totalDisposal > 0 ? '<i class="fa-solid fa-magnifying-glass-chart"></i> Klik untuk detail grafik' : 'Tidak ada disposal'}
-                            </p>
-                        </div>
-                        <div class="bg-white/20 p-3.5 rounded-2xl">
-                            <i class="fa-solid fa-trash-can text-2xl"></i>
-                        </div>
+                <div onclick="${totalDisposal > 0 ? 'openDisposalDetailModal()' : ''}" class="bg-gradient-to-br from-red-600 to-rose-700 text-white rounded-2xl p-5 shadow-sm flex items-center justify-between ${totalDisposal > 0 ? 'cursor-pointer hover:scale-[1.01] transition' : ''}">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-red-100">Total Disposal (NG)</p>
+                        <p class="text-2xl sm:text-3xl font-extrabold mt-1">${totalDisposal.toLocaleString('id-ID')}</p>
+                        <p class="text-[11px] text-red-100 mt-1">${totalDisposal > 0 ? '<i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Klik untuk detail grafik' : 'Tidak ada box NG'}</p>
+                    </div>
+                    <div class="bg-white/20 p-3.5 rounded-2xl">
+                        <i class="fa-solid fa-trash-can text-2xl"></i>
                     </div>
                 </div>
             `;
-
-            if (totalDisposal > 0) {
-                document.getElementById('disposal-card').onclick = () => {
-                    openModal('disposalModal');
-                    createDisposalChart();
-                };
-            }
         }
 
         function createMainChart(selectedBoxType) {
@@ -1266,7 +1416,7 @@
             const dataOut = new Array(daysInMonth).fill(0);
 
             for (let day = 1; day <= daysInMonth; day++) {
-                const dayData = appState.reportData.daily[day];
+                const dayData = appState.reportData.daily ? appState.reportData.daily[day] : null;
                 if (dayData) {
                     if (selectedBoxType === 'all') {
                         Object.values(dayData).forEach(t => {
@@ -1280,7 +1430,9 @@
                 }
             }
 
-            const ctx = document.getElementById('mainChart').getContext('2d');
+            const canvas = document.getElementById('mainChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
             if (mainChartInstance) mainChartInstance.destroy();
 
             mainChartInstance = new Chart(ctx, {
@@ -1288,22 +1440,8 @@
                 data: {
                     labels,
                     datasets: [
-                        {
-                            label: 'Stock IN',
-                            data: dataIn,
-                            backgroundColor: 'rgba(16, 185, 129, 0.85)',
-                            borderColor: '#059669',
-                            borderWidth: 1,
-                            borderRadius: 4
-                        },
-                        {
-                            label: 'Stock OUT',
-                            data: dataOut,
-                            backgroundColor: 'rgba(249, 115, 22, 0.85)',
-                            borderColor: '#ea580c',
-                            borderWidth: 1,
-                            borderRadius: 4
-                        }
+                        { label: 'Stock IN', data: dataIn, backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 4 },
+                        { label: 'Stock OUT', data: dataOut, backgroundColor: 'rgba(249, 115, 22, 0.85)', borderRadius: 4 }
                     ]
                 },
                 options: {
@@ -1312,33 +1450,36 @@
                     plugins: { legend: { display: false } },
                     scales: {
                         x: { grid: { display: false } },
-                        y: { beginAtZero: true, grid: { color: '#f1f5f9' } }
+                        y: { beginAtZero: true, ticks: { precision: 0 } }
                     }
                 }
             });
 
-            document.getElementById('main-chart-title').textContent =
-                `Aktivitas IN & OUT Harian (${selectedBoxType === 'all' ? 'Semua Tipe Box' : selectedBoxType})`;
+            const titleEl = document.getElementById('main-chart-title');
+            if (titleEl) {
+                titleEl.textContent = `Aktivitas IN & OUT Harian (${selectedBoxType === 'all' ? 'Semua Tipe Box' : selectedBoxType})`;
+            }
         }
 
-        function createDisposalChart() {
+        function openDisposalDetailModal() {
+            openModal('disposalModal');
             const year = parseInt(document.getElementById('report-year').value, 10);
             const month = parseInt(document.getElementById('report-month').value, 10);
             const daysInMonth = new Date(year, month, 0).getDate();
             const labels = Array.from({ length: daysInMonth }, (_, i) => i + 1);
             const disposalByType = {};
 
-            (appState.reportData.boxTypes || []).forEach(type => {
-                disposalByType[type] = new Array(daysInMonth).fill(0);
+            (appState.reportData.boxTypes || appState.boxTypes).forEach(t => {
+                disposalByType[t] = new Array(daysInMonth).fill(0);
             });
 
             for (let day = 1; day <= daysInMonth; day++) {
-                const dayData = appState.reportData.daily[day];
+                const dayData = appState.reportData.daily ? appState.reportData.daily[day] : null;
                 if (dayData) {
-                    Object.keys(dayData).forEach(type => {
-                        if (dayData[type].disposal) {
-                            if (!disposalByType[type]) disposalByType[type] = new Array(daysInMonth).fill(0);
-                            disposalByType[type][day - 1] = dayData[type].disposal;
+                    Object.keys(dayData).forEach(boxType => {
+                        if (dayData[boxType].disposal) {
+                            if (!disposalByType[boxType]) disposalByType[boxType] = new Array(daysInMonth).fill(0);
+                            disposalByType[boxType][day - 1] = dayData[boxType].disposal;
                         }
                     });
                 }
@@ -1355,7 +1496,6 @@
 
             const ctx = document.getElementById('disposalChart').getContext('2d');
             if (disposalChartInstance) disposalChartInstance.destroy();
-
             disposalChartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: { labels, datasets },
@@ -1364,7 +1504,7 @@
                     maintainAspectRatio: false,
                     scales: {
                         x: { stacked: true, grid: { display: false } },
-                        y: { stacked: true, beginAtZero: true }
+                        y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
                     }
                 }
             });
@@ -1412,7 +1552,35 @@
         // =========================================================================
         // 9. KIRIM REPORT VIA WHATSAPP
         // =========================================================================
-        function openWhatsAppModal() {
+        function populateWaRecipientSelect() {
+            const selectEl = document.getElementById('wa-recipient-select');
+            const phoneInput = document.getElementById('wa-phone-input');
+            if (!selectEl) return;
+
+            selectEl.innerHTML = '<option value="">-- Pilih Kontak Tersimpan / Ketik Manual --</option>';
+            appState.waRecipients.forEach((item, idx) => {
+                selectEl.add(new Option(`${item.label} (${item.phone})`, item.phone));
+                if (idx === 0 && phoneInput) phoneInput.value = item.phone;
+            });
+            if (appState.waRecipients.length > 0) {
+                selectEl.selectedIndex = 1;
+            }
+        }
+
+        function onSelectWaRecipient() {
+            const val = document.getElementById('wa-recipient-select').value;
+            document.getElementById('wa-phone-input').value = val;
+        }
+
+        function openWhatsAppModal(customMessage = null) {
+            populateWaRecipientSelect();
+
+            if (customMessage) {
+                document.getElementById('wa-message-preview').value = customMessage;
+                openModal('whatsappModal');
+                return;
+            }
+
             const monthIdx = parseInt(document.getElementById('report-month').value, 10) - 1;
             const year = document.getElementById('report-year').value;
             const selectedBoxType = document.getElementById('report-boxtype').value;
@@ -1465,7 +1633,6 @@
                 `_Dikirim otomatis dari Sistem Control Box FG KBI_`
             ].join('\n');
 
-            document.getElementById('wa-phone-input').value = appState.defaultWaNumber || '';
             document.getElementById('wa-message-preview').value = messageText;
             openModal('whatsappModal');
         }
@@ -1486,29 +1653,41 @@
         }
 
         // =========================================================================
-        // 10. FORM TRANSAKSI (STOCK IN, STOCK OUT, DISPOSAL + KOMPRESI FOTO)
+        // 10. FORM TRANSAKSI (STOCK IN, STOCK OUT, DISPOSAL MULTI-FOTO)
         // =========================================================================
         function addNewItemRow(type, prefillBox = '', prefillQty = '') {
             const container = document.getElementById(`items-container-${type}`);
-            const rowId = `row-${type}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-            const optionsHtml = '<option value="" disabled ' + (!prefillBox ? 'selected' : '') + '>Pilih Tipe Box...</option>' +
-                appState.boxTypes.map(b => `<option value="${b}" ${b === prefillBox ? 'selected' : ''}>${b}</option>`).join('');
+            if (!container) return;
 
+            const rowId = `item-row-${type}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
             const rowDiv = document.createElement('div');
             rowDiv.id = rowId;
-            rowDiv.className = 'item-row grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200';
+            rowDiv.className = 'item-row grid grid-cols-12 gap-2.5 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200';
+
+            const validPrefill = appState.boxTypes.includes(prefillBox) ? prefillBox : '';
+
             rowDiv.innerHTML = `
-                <div class="col-span-7 sm:col-span-7">
-                    <select class="box-type w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:border-blue-900 focus:outline-none" required>
-                        ${optionsHtml}
-                    </select>
+                <div class="col-span-7 sm:col-span-7 relative box-searchable-wrapper">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" autocomplete="off" placeholder="Cari / pilih tipe box..." value="${validPrefill}"
+                            onfocus="openBoxDropdown(this)"
+                            oninput="filterBoxDropdown(this)"
+                            onblur="handleBoxInputBlur(this)"
+                            class="box-search-input w-full rounded-xl border border-slate-300 bg-white pl-8 pr-7 py-2.5 text-sm font-medium uppercase focus:border-blue-900 focus:outline-none">
+                        <button type="button" onmousedown="clearBoxSearch(event, this)" class="${validPrefill ? '' : 'hidden'} box-clear-btn text-slate-400 hover:text-slate-700 absolute right-2 top-1/2 -translate-y-1/2 p-1" title="Hapus pilihan">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+                    <input type="hidden" class="box-type" value="${validPrefill}" required>
+                    <div class="box-dropdown-list hidden absolute z-30 left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl divide-y divide-slate-100 text-sm"></div>
                 </div>
                 <div class="col-span-3 sm:col-span-4">
-                    <input type="number" class="qty w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold focus:border-blue-900 focus:outline-none" min="1" placeholder="Qty" value="${prefillQty}" required>
+                    <input type="number" class="qty w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold focus:border-blue-900 focus:outline-none" placeholder="Qty" min="1" value="${prefillQty}" required>
                 </div>
                 <div class="col-span-2 sm:col-span-1 flex justify-end">
-                    <button type="button" onclick="removeItemRow('${rowId}', '${type}')" class="bg-red-100 hover:bg-red-600 text-red-600 hover:text-white p-2 rounded-lg transition" title="Hapus Baris">
-                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    <button type="button" onclick="removeItemRow('${rowId}', '${type}')" class="w-10 h-10 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white transition flex items-center justify-center" title="Hapus Baris">
+                        <i class="fa-solid fa-trash-can text-sm"></i>
                     </button>
                 </div>
             `;
@@ -1517,40 +1696,46 @@
 
         function removeItemRow(rowId, type) {
             const container = document.getElementById(`items-container-${type}`);
-            if (container.children.length <= 1) {
-                showToast('info', 'Minimal harus terdapat 1 baris item.');
+            if (container && container.children.length <= 1) {
+                showToast('info', 'Minimal harus ada 1 baris item.');
                 return;
             }
             document.getElementById(rowId)?.remove();
         }
 
         function setupFormListeners() {
-            // Submit Stock IN & OUT
-            ['in', 'out'].forEach(type => {
-                const form = document.getElementById(`stock-${type}-form`);
-                form.addEventListener('submit', async (e) => {
+            // Submit Stock IN & Stock OUT
+            [
+                { formId: 'stock-in-form', type: 'in', action: 'submitStockIn' },
+                { formId: 'stock-out-form', type: 'out', action: 'submitStockOut' }
+            ].forEach(({ formId, type, action }) => {
+                const formEl = document.getElementById(formId);
+                if (!formEl) return;
+
+                formEl.addEventListener('submit', async (e) => {
                     e.preventDefault();
                     if (!appState.session) return openLoginModal();
 
                     const items = [];
                     document.querySelectorAll(`#items-container-${type} .item-row`).forEach(row => {
-                        const box = row.querySelector('.box-type').value;
-                        const qty = parseInt(row.querySelector('.qty').value, 10);
-                        if (box && qty > 0) items.push({ type: box, qty });
+                        const boxVal = row.querySelector('.box-type')?.value;
+                        const qtyVal = parseInt(row.querySelector('.qty')?.value, 10);
+                        if (boxVal && qtyVal > 0) {
+                            items.push({ type: boxVal, qty: qtyVal });
+                        }
                     });
 
                     if (items.length === 0) {
-                        showToast('error', 'Harap lengkapi minimal 1 item box.');
+                        showToast('error', 'Harap lengkapi minimal 1 item Tipe Box dan Qty.');
                         return;
                     }
 
-                    const submitBtn = form.querySelector('button[type="submit"]');
+                    const submitBtn = formEl.querySelector('button[type="submit"]');
                     const origHTML = submitBtn.innerHTML;
                     submitBtn.disabled = true;
                     submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan...</span>';
 
-                    const actionName = type === 'in' ? 'submitStockIn' : 'submitStockOut';
-                    const res = await callBackendAPI(actionName, {
+                    const res = await callBackendAPI(action, {
                         tanggal: appState.session.tanggal,
                         shift: appState.session.shift,
                         user: appState.session.user,
@@ -1574,26 +1759,63 @@
                 });
             });
 
-            // Kompresi Gambar Disposal
-            document.getElementById('disposal-photo').addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                compressImage(file, (compressed) => {
-                    appState.disposalFileData = compressed;
-                });
+            // Kompresi Multi-Gambar Disposal
+            document.getElementById('disposal-photo')?.addEventListener('change', async (e) => {
+                const files = Array.from(e.target.files || []);
+                const gridEl = document.getElementById('image-preview-grid');
+                const statusEl = document.getElementById('compression-status');
+                if (!files.length) return;
+
+                appState.disposalFiles = [];
+                if (gridEl) gridEl.innerHTML = '';
+                if (statusEl) statusEl.textContent = `Mengompres ${files.length} foto bukti...`;
+
+                let totalOrigKB = 0;
+                let totalCompKB = 0;
+
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    totalOrigKB += file.size / 1024;
+                    const compressed = await compressImageAsync(file, i + 1);
+                    appState.disposalFiles.push(compressed);
+                    totalCompKB += (compressed.base64.length * 0.75) / 1024;
+
+                    if (gridEl) {
+                        const thumb = document.createElement('div');
+                        thumb.className = 'relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video';
+                        thumb.innerHTML = `
+                            <img src="data:${compressed.mimeType};base64,${compressed.base64}" alt="Eviden ${i + 1}" class="w-full h-full object-cover">
+                            <span class="absolute bottom-1 left-1 bg-slate-900/75 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">Foto #${i + 1}</span>
+                        `;
+                        gridEl.appendChild(thumb);
+                    }
+                }
+
+                if (statusEl) {
+                    statusEl.textContent = `${files.length} foto siap dikirim (${totalOrigKB.toFixed(0)} KB → ${totalCompKB.toFixed(0)} KB)`;
+                }
             });
 
             // Submit Form Disposal
-            const dispForm = document.getElementById('disposal-form');
-            dispForm.addEventListener('submit', async (e) => {
+            document.getElementById('disposal-form')?.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (!appState.session) return openLoginModal();
-                if (!appState.disposalFileData) {
-                    showToast('error', 'Mohon pilih foto bukti kerusakan terlebih dahulu.');
+
+                const boxType = document.getElementById('disposal-box-type')?.value;
+                const qty = parseInt(document.getElementById('disposal-qty')?.value, 10);
+                const remark = document.getElementById('disposal-remark')?.value.trim();
+
+                if (!boxType || !qty || !remark) {
+                    showToast('error', 'Harap pilih Tipe Box yang valid serta isi Qty dan Keterangan.');
+                    return;
+                }
+                if (!appState.disposalFiles || appState.disposalFiles.length === 0) {
+                    showToast('error', 'Harap unggah minimal 1 foto bukti kerusakan.');
                     return;
                 }
 
-                const submitBtn = dispForm.querySelector('button[type="submit"]');
+                const formEl = e.target;
+                const submitBtn = formEl.querySelector('button[type="submit"]');
                 const origHTML = submitBtn.innerHTML;
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Mengunggah & Mengirim...</span>';
@@ -1602,10 +1824,10 @@
                     tanggal: appState.session.tanggal,
                     shift: appState.session.shift,
                     user: appState.session.user,
-                    boxType: document.getElementById('disposal-box-type').value,
-                    qty: parseInt(document.getElementById('disposal-qty').value, 10),
-                    remark: document.getElementById('disposal-remark').value.trim(),
-                    file: appState.disposalFileData
+                    boxType,
+                    qty,
+                    remark,
+                    files: appState.disposalFiles
                 });
 
                 submitBtn.disabled = false;
@@ -1614,16 +1836,79 @@
                 if (res.status === 'success') {
                     showToast('success', res.message);
                     ucapkan('Input sukses', 'female');
-                    dispForm.reset();
-                    appState.disposalFileData = null;
-                    document.getElementById('image-preview').classList.add('hidden');
+
+                    const photoLinksText = Array.isArray(res.fileUrls) && res.fileUrls.length > 0
+                        ? res.fileUrls.map((u, idx) => `• Foto #${idx + 1}: ${u}`).join('\n')
+                        : '• Tersimpan di Google Drive & PDF Email';
+
+                    const disposalWaMsg = [
+                        `*LAPORAN DISPOSAL BOX (NG)*`,
+                        `*PT. Kyoraku Blowmolding Indonesia*`,
+                        `------------------------------------`,
+                        `Tanggal : *${formatDateDDMMMYYYY(appState.session.tanggal)}*`,
+                        `Shift   : *${appState.session.shift}*`,
+                        `Pelapor : *${appState.session.user}*`,
+                        `------------------------------------`,
+                        `Tipe Box : *${boxType}*`,
+                        `Jumlah   : *${qty} Pcs*`,
+                        `Remark   : ${remark}`,
+                        ``,
+                        `*Bukti Foto (${appState.disposalFiles.length} Eviden):*`,
+                        photoLinksText,
+                        `------------------------------------`,
+                        `_Dikirim otomatis dari Sistem Control Box FG KBI_`
+                    ].join('\n');
+
+                    formEl.reset();
+                    appState.disposalFiles = [];
+                    const dispHidden = document.getElementById('disposal-box-type');
+                    const dispSearch = document.getElementById('disposal-box-search');
+                    if (dispHidden) dispHidden.value = '';
+                    if (dispSearch) dispSearch.value = '';
+                    document.getElementById('image-preview-grid').innerHTML = '';
                     document.getElementById('compression-status').textContent = '';
+
                     fetchAndDisplayReport();
                     switchTab('report');
+                    openWhatsAppModal(disposalWaMsg);
                 } else {
                     showToast('error', res.message || 'Gagal menyimpan disposal.');
                     ucapkan('Input gagal, cek kembali', 'male');
                 }
+            });
+        }
+
+        function compressImageAsync(file, index = 1) {
+            return new Promise((resolve) => {
+                const MAX_WIDTH = 800;
+                const QUALITY = 0.7;
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > MAX_WIDTH) {
+                            height = Math.round((height * MAX_WIDTH) / width);
+                            width = MAX_WIDTH;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        const dataUrl = canvas.toDataURL('image/jpeg', QUALITY);
+                        const baseName = file.name.replace(/\.[^/.]+$/, '');
+                        resolve({
+                            name: `${baseName}_eviden${index}.jpg`,
+                            mimeType: 'image/jpeg',
+                            base64: dataUrl.split(',')[1]
+                        });
+                    };
+                };
             });
         }
 
@@ -1727,7 +2012,13 @@
             }
 
             if (appState.activeQRTarget === 'disposal') {
-                document.getElementById('disposal-box-type').value = boxCode;
+                const dispHidden = document.getElementById('disposal-box-type');
+                const dispSearch = document.getElementById('disposal-box-search');
+                if (dispHidden) dispHidden.value = boxCode;
+                if (dispSearch) {
+                    dispSearch.value = boxCode;
+                    dispSearch.closest('.box-searchable-wrapper')?.querySelector('.box-clear-btn')?.classList.remove('hidden');
+                }
                 document.getElementById('disposal-qty').value = qty;
             } else {
                 addNewItemRow(appState.activeQRTarget, boxCode, qty);
@@ -1743,9 +2034,21 @@
         function renderAdminLists() {
             const userList = document.getElementById('admin-user-list');
             const boxList = document.getElementById('admin-box-list');
-            const waInput = document.getElementById('admin-default-wa');
+            const waList = document.getElementById('admin-wa-list');
 
-            if (waInput) waInput.value = appState.defaultWaNumber;
+            if (waList) {
+                waList.innerHTML = appState.waRecipients.map((item, idx) => `
+                    <li class="py-2 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="font-bold text-slate-800">${item.label}</p>
+                            <p class="text-slate-500 font-mono">${item.phone}</p>
+                        </div>
+                        <button type="button" onclick="removeWaRecipient(${idx})" class="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 transition" title="Hapus Nomor">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </li>
+                `).join('') || '<li class="py-3 text-slate-400 text-center">Belum ada nomor tersimpan.</li>';
+            }
 
             if (userList) {
                 userList.innerHTML = appState.users.map(u => `
@@ -1791,6 +2094,9 @@
 
             const res = await callBackendAPI('addMasterBox', { boxType });
             if (res.status === 'success') {
+                if (!appState.boxTypes.includes(boxType)) {
+                    appState.boxTypes.push(boxType);
+                }
                 input.value = '';
                 populateBoxDropdowns();
                 renderAdminLists();
@@ -1800,11 +2106,27 @@
             }
         }
 
-        function saveDefaultWhatsApp() {
-            const val = document.getElementById('admin-default-wa').value.replace(/[^0-9]/g, '');
-            appState.defaultWaNumber = val;
-            localStorage.setItem('kbi_default_wa', val);
-            showToast('success', 'Nomor WhatsApp default laporan berhasil disimpan!');
+        function handleAddWaRecipient(e) {
+            e.preventDefault();
+            const label = document.getElementById('admin-wa-label').value.trim();
+            const phone = document.getElementById('admin-default-wa').value.replace(/[^0-9]/g, '');
+            if (!label || !phone) {
+                showToast('error', 'Nama kontak dan nomor WhatsApp wajib diisi.');
+                return;
+            }
+            appState.waRecipients.push({ label, phone });
+            localStorage.setItem('kbi_wa_recipients', JSON.stringify(appState.waRecipients));
+            document.getElementById('admin-wa-label').value = '';
+            document.getElementById('admin-default-wa').value = '';
+            renderAdminLists();
+            showToast('success', `Kontak WA "${label}" berhasil ditambahkan!`);
+        }
+
+        function removeWaRecipient(index) {
+            appState.waRecipients.splice(index, 1);
+            localStorage.setItem('kbi_wa_recipients', JSON.stringify(appState.waRecipients));
+            renderAdminLists();
+            showToast('info', 'Nomor WhatsApp dihapus dari daftar.');
         }
 
         // =========================================================================
