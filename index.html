@@ -962,28 +962,37 @@
             const tanggal = document.getElementById('admin-date-input').value || getTodayWIBISO();
             const btn = document.getElementById('btn-submit-admin-login');
 
+            if (!username || !password) {
+                showToast('error', 'Username dan Password wajib diisi.');
+                return;
+            }
+
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Memverifikasi...';
 
-            const res = await callBackendAPI('adminLogin', { username, password });
-            btn.disabled = false;
-            btn.textContent = 'Masuk Sebagai Admin';
-
-            if (res.status === 'success') {
-                appState.session = {
-                    role: 'admin',
-                    user: res.adminName || username,
-                    shift,
-                    tanggal
-                };
-                localStorage.setItem('kbi_box_session', JSON.stringify(appState.session));
-                document.getElementById('admin-password').value = '';
-                syncSessionUI();
-                closeModal('loginModal');
-                showToast('success', `Login Admin berhasil (${appState.session.user})`);
-                switchTab('admin');
-            } else {
-                showToast('error', res.message || 'Login Admin gagal.');
+            try {
+                const res = await callBackendAPI('adminLogin', { username, password });
+                if (res && res.status === 'success') {
+                    appState.session = {
+                        role: 'admin',
+                        user: res.adminName || res.name || username,
+                        shift,
+                        tanggal
+                    };
+                    localStorage.setItem('kbi_box_session', JSON.stringify(appState.session));
+                    document.getElementById('admin-password').value = '';
+                    syncSessionUI();
+                    closeModal('loginModal');
+                    showToast('success', `Login Admin berhasil (${appState.session.user})`);
+                    switchTab('admin');
+                } else {
+                    showToast('error', (res && res.message) ? res.message : 'Username atau password Admin salah.');
+                }
+            } catch (err) {
+                showToast('error', 'Kesalahan koneksi saat login: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Masuk Sebagai Admin';
             }
         }
 
