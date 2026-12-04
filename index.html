@@ -72,8 +72,8 @@
 
             <!-- Action Buttons (Install PWA & Auth) -->
             <div class="flex items-center gap-2">
-                <!-- Tombol Install PWA -->
-                <button id="btn-install-pwa" onclick="triggerInstallPWA()" class="hidden items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl transition shadow-sm">
+                <!-- Tombol Install PWA (Selalu Tampil agar mudah di-install di semua perangkat) -->
+                <button id="btn-install-pwa" onclick="triggerInstallPWA()" class="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl transition shadow-sm">
                     <i class="fa-solid fa-download"></i>
                     <span class="hidden sm:inline">Install App</span>
                 </button>
@@ -469,246 +469,30 @@
     </footer>
 
     <!-- ====================================================================== -->
-    <!-- MODAL 1: LOGIN (USER TANPA PASSWORD & ADMIN DENGAN PASSWORD)           -->
-    <!-- ====================================================================== -->
-    <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 animate-fade-in">
-            <!-- Modal Header -->
-            <div class="bg-slate-900 text-white p-5 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="bg-white p-1.5 rounded-lg">
-                        <svg width="24" height="20" viewBox="0 0 120 100" fill="none">
-                            <path d="M6 26 L34 15 L34 85 L6 74 L16 50 Z" fill="#E62E00"/>
-                            <path d="M39 13 L57 6 L57 94 L39 87 Z" fill="#E62E00"/>
-                            <path d="M63 6 L81 13 L81 87 L63 94 Z" fill="#E62E00"/>
-                            <path d="M86 15 L114 26 L104 50 L114 74 L86 85 Z" fill="#E62E00"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-base">Akses Input & Operasional</h3>
-                        <p class="text-[11px] text-slate-400">Pilih role login untuk melanjutkan</p>
-                    </div>
-                </div>
-                <button onclick="closeModal('loginModal')" class="text-slate-400 hover:text-white p-1.5 rounded-lg">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <!-- Switcher Tab Role -->
-            <div class="grid grid-cols-2 bg-slate-100 p-1.5 m-4 rounded-xl border border-slate-200">
-                <button type="button" id="tab-role-user" onclick="switchLoginRoleTab('user')" class="py-2 text-xs sm:text-sm font-bold rounded-lg bg-white text-blue-900 shadow-sm transition">
-                    <i class="fa-solid fa-user-check mr-1.5"></i>User (Operator)
-                </button>
-                <button type="button" id="tab-role-admin" onclick="switchLoginRoleTab('admin')" class="py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
-                    <i class="fa-solid fa-user-shield mr-1.5"></i>Admin
-                </button>
-            </div>
-
-            <!-- Form Login User (Tanpa Password) -->
-            <form id="form-login-user" onsubmit="submitUserLogin(event)" class="px-5 pb-6 space-y-4">
-                <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-900 flex items-start gap-2">
-                    <i class="fa-solid fa-circle-info mt-0.5 text-blue-600"></i>
-                    <span>Login cepat operator <strong>tanpa password</strong>. Silakan pilih nama Anda, shift kerja, dan tanggal transaksi.</span>
-                </div>
-
-                <div>
-                    <label for="login-user-select" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Operator *</label>
-                    <select id="login-user-select" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-blue-900 focus:outline-none"></select>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label for="login-shift-select" class="block text-xs font-semibold text-slate-700 mb-1.5">Shift Kerja *</label>
-                        <select id="login-shift-select" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-blue-900 focus:outline-none">
-                            <option value="Shift-1">Shift-1</option>
-                            <option value="Shift-2">Shift-2</option>
-                            <option value="Shift-3">Shift-3</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="login-date-input" class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Kerja *</label>
-                        <input type="date" id="login-date-input" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-blue-900 focus:outline-none">
-                    </div>
-                </div>
-
-                <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm py-3 rounded-xl shadow-md transition">
-                    Masuk Sebagai Operator
-                </button>
-            </form>
-
-            <!-- Form Login Admin (Dengan Password) -->
-            <form id="form-login-admin" onsubmit="submitAdminLogin(event)" class="hidden px-5 pb-6 space-y-4">
-                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
-                    <i class="fa-solid fa-key mt-0.5 text-amber-600"></i>
-                    <span>Login khusus <strong>Admin / Leader</strong> untuk mengelola master data dan konfigurasi sistem.</span>
-                </div>
-
-                <div>
-                    <label for="admin-username" class="block text-xs font-semibold text-slate-700 mb-1.5">Username Admin *</label>
-                    <input type="text" id="admin-username" placeholder="Masukkan username..." required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-900 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="admin-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password *</label>
-                    <input type="password" id="admin-password" placeholder="••••••••" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-900 focus:outline-none">
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label for="admin-shift-select" class="block text-xs font-semibold text-slate-700 mb-1.5">Shift Aktif</label>
-                        <select id="admin-shift-select" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-900 focus:outline-none">
-                            <option value="Shift-1">Shift-1</option>
-                            <option value="Shift-2">Shift-2</option>
-                            <option value="Shift-3">Shift-3</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="admin-date-input" class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal</label>
-                        <input type="date" id="admin-date-input" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-900 focus:outline-none">
-                    </div>
-                </div>
-
-                <button type="submit" id="btn-submit-admin-login" class="w-full bg-[#E62E00] hover:bg-[#c82800] text-white font-bold text-sm py-3 rounded-xl shadow-md transition">
-                    Masuk Sebagai Admin
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- ====================================================================== -->
-    <!-- MODAL 2: DETAIL DISPOSAL STACKED CHART                                 -->
-    <!-- ====================================================================== -->
-    <div id="disposalModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-5 sm:p-6 border border-slate-200">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
-                <div>
-                    <h3 class="text-lg font-bold text-slate-900">Detail Disposal per Tipe Box</h3>
-                    <p class="text-xs text-slate-500">Distribusi harian box rusak (NG) berdasarkan tipe box</p>
-                </div>
-                <button onclick="closeModal('disposalModal')" class="text-slate-400 hover:text-slate-700 p-2 rounded-lg">
-                    <i class="fa-solid fa-xmark text-xl"></i>
-                </button>
-            </div>
-            <div class="relative w-full h-72 sm:h-80">
-                <canvas id="disposalChart"></canvas>
-            </div>
-        </div>
-    </div>
-
-    <!-- ====================================================================== -->
-    <!-- MODAL 3: KIRIM REPORT VIA WHATSAPP                                     -->
-    <!-- ====================================================================== -->
-    <div id="whatsappModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
-            <div class="bg-emerald-600 text-white p-5 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <i class="fa-brands fa-whatsapp text-2xl"></i>
-                    <div>
-                        <h3 class="font-bold text-base">Kirim Laporan via WhatsApp</h3>
-                        <p class="text-xs text-emerald-100">Pratinjau & kirim ringkasan stok box ke grup/pimpinan</p>
-                    </div>
-                </div>
-                <button onclick="closeModal('whatsappModal')" class="text-emerald-100 hover:text-white p-1.5">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <div class="p-5 space-y-4">
-                <div>
-                    <label for="wa-phone-input" class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp Tujuan (Opsional - kosongkan jika ingin pilih kontak manual di WA)</label>
-                    <input type="text" id="wa-phone-input" placeholder="Contoh: 6281234567890" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="wa-message-preview" class="block text-xs font-semibold text-slate-700 mb-1">Isi Pesan Laporan (Dapat Diedit)</label>
-                    <textarea id="wa-message-preview" rows="10" class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono leading-relaxed focus:border-emerald-600 focus:bg-white focus:outline-none"></textarea>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-2.5">
-                    <button type="button" onclick="copyWhatsAppText()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm py-2.5 px-4 rounded-xl border border-slate-300 transition flex items-center justify-center gap-2">
-                        <i class="fa-regular fa-copy"></i>
-                        <span>Salin Teks</span>
-                    </button>
-                    <button type="button" onclick="sendWhatsAppReport()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-2.5 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
-                        <i class="fa-brands fa-whatsapp"></i>
-                        <span>Buka & Kirim WA</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ====================================================================== -->
-    <!-- MODAL 4: QR SCANNER MODULE (NEXT DEVELOPMENT READY)                    -->
-    <!-- ====================================================================== -->
-    <div id="qrScannerModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-            <div class="bg-slate-900 text-white p-4 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-qrcode text-blue-400 text-lg"></i>
-                    <div>
-                        <h3 class="font-bold text-sm">Scan QR Code Box</h3>
-                        <span class="inline-block text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30 px-2 py-0.5 rounded-full">Next-Dev Module Ready</span>
-                    </div>
-                </div>
-                <button onclick="closeQRScanner()" class="text-slate-400 hover:text-white p-1.5">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <div class="p-5 space-y-4">
-                <!-- Area Kamera / Simulasi -->
-                <div class="relative bg-slate-950 rounded-xl overflow-hidden aspect-video flex flex-col items-center justify-center border-2 border-dashed border-slate-700">
-                    <video id="qr-video-preview" class="hidden w-full h-full object-cover" autoplay playsinline></video>
-                    <div id="qr-camera-placeholder" class="text-center p-4">
-                        <i class="fa-solid fa-camera text-3xl text-slate-500 mb-2"></i>
-                        <p class="text-xs text-slate-300 font-semibold">Modul Kamera QR Siap Dihubungkan</p>
-                        <p class="text-[11px] text-slate-400 mt-1">Gunakan tombol aktifkan kamera atau simulasi hasil scan QR di bawah untuk pengujian.</p>
-                    </div>
-                    <!-- Frame Target Scan -->
-                    <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <div class="w-44 h-44 border-2 border-emerald-400/80 rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]"></div>
-                    </div>
-                </div>
-
-                <div class="flex gap-2">
-                    <button type="button" onclick="startCameraPreview()" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-video"></i>
-                        <span>Tes Kamera</span>
-                    </button>
-                    <button type="button" onclick="simulateQRScanResult()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span>Simulasi Scan QR</span>
-                    </button>
-                </div>
-
-                <div class="border-t border-slate-200 pt-3">
-                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Input / Hasil Pembacaan Payload QR (Format: TIPE_BOX|QTY)</label>
-                    <div class="flex gap-2">
-                        <input type="text" id="qr-manual-payload" placeholder="Contoh: BOX-A01|25" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono uppercase focus:border-blue-900 focus:outline-none">
-                        <button type="button" onclick="applyQRPayload()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">Terapkan</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ====================================================================== -->
-    <!-- MODAL 5: PANDUAN INSTALL PWA DI iOS (SAFARI)                           -->
+    <!-- MODAL 5: PANDUAN INSTALL PWA (ANDROID / CHROME / iOS SAFARI)           -->
     <!-- ====================================================================== -->
     <div id="iosInstallModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4 border border-slate-200">
-            <div class="flex items-center justify-between">
-                <h3 class="font-bold text-slate-900 text-base">Install di iPhone / iPad</h3>
-                <button onclick="closeModal('iosInstallModal')" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark"></i></button>
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-blue-100 text-blue-900 p-2 rounded-xl">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base">Install Control Box FG</h3>
+                </div>
+                <button onclick="closeModal('iosInstallModal')" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
-            <ol class="text-xs text-slate-600 space-y-2.5 list-decimal list-inside">
-                <li>Buka aplikasi ini menggunakan browser <strong>Safari</strong>.</li>
-                <li>Ketuk ikon <strong>Share</strong> <i class="fa-solid fa-arrow-up-from-bracket text-blue-600"></i> di bagian bawah layar.</li>
-                <li>Gulir ke bawah dan pilih <strong>"Add to Home Screen"</strong> (Tambah ke Layar Utama).</li>
-                <li>Ketuk <strong>Add</strong> di pojok kanan atas.</li>
-            </ol>
-            <button onclick="closeModal('iosInstallModal')" class="w-full bg-blue-900 text-white font-semibold text-xs py-2.5 rounded-xl">Mengerti</button>
+            <div class="space-y-3 text-xs text-slate-600">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <p class="font-bold text-slate-800 mb-1"><i class="fa-brands fa-android text-emerald-600 mr-1.5"></i>Android / Google Chrome / Edge:</p>
+                    <p>Ketuk ikon menu browser <strong>(⋮)</strong> di pojok kanan atas, lalu pilih <strong>"Install app"</strong> atau <strong>"Tambahkan ke Layar Utama"</strong>.</p>
+                </div>
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <p class="font-bold text-slate-800 mb-1"><i class="fa-brands fa-apple text-slate-800 mr-1.5"></i>iPhone / iPad (Safari):</p>
+                    <p>Ketuk ikon <strong>Share</strong> <i class="fa-solid fa-arrow-up-from-bracket text-blue-600"></i> di bagian bawah layar, lalu pilih <strong>"Add to Home Screen"</strong>.</p>
+                </div>
+            </div>
+            <button onclick="closeModal('iosInstallModal')" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs py-2.5 rounded-xl transition">Mengerti</button>
         </div>
     </div>
 
@@ -720,7 +504,7 @@
     <!-- ====================================================================== -->
     <script>
         // =========================================================================
-        // 1. KONFIGURASI UTAMA (UBAH IS_PREVIEW KE false SAAT PRODUCTION DENGAN GAS)
+        // 1. KONFIGURASI UTAMA (PRODUCTION TERHUBUNG KE GOOGLE APPS SCRIPT)
         // =========================================================================
         const IS_PREVIEW = false;
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwu-mRqT9O8QrFS5s6Kxj0AruvWsA8TEFPrha1M6YWe9kzeoBlFCEVQbdF14eREGgehAA/exec";
@@ -778,8 +562,13 @@
         // 3. INISIALISASI APLIKASI & PWA
         // =========================================================================
         document.addEventListener('DOMContentLoaded', () => {
+            const modeBadge = document.getElementById('mode-badge');
             if (IS_PREVIEW) {
-                document.getElementById('mode-badge').classList.remove('hidden');
+                modeBadge.textContent = 'PREVIEW MODE';
+                modeBadge.className = 'hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            } else {
+                modeBadge.textContent = 'LIVE GAS';
+                modeBadge.className = 'hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
             }
 
             registerPWAServiceWorker();
@@ -802,21 +591,17 @@
         }
 
         function setupPWAInstallPrompt() {
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
             const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            const btnInstall = document.getElementById('btn-install-pwa');
 
-            if (isIOS && !isStandalone) {
-                const btnInstall = document.getElementById('btn-install-pwa');
-                btnInstall.classList.remove('hidden');
-                btnInstall.classList.add('flex');
+            if (isStandalone && btnInstall) {
+                btnInstall.classList.add('hidden');
+                return;
             }
 
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredInstallPrompt = e;
-                const btnInstall = document.getElementById('btn-install-pwa');
-                btnInstall.classList.remove('hidden');
-                btnInstall.classList.add('flex');
                 if (!sessionStorage.getItem('kbi_pwa_banner_dismissed')) {
                     document.getElementById('pwa-banner').classList.remove('hidden');
                 }
@@ -824,18 +609,13 @@
 
             window.addEventListener('appinstalled', () => {
                 deferredInstallPrompt = null;
-                document.getElementById('btn-install-pwa').classList.add('hidden');
-                document.getElementById('pwa-banner').classList.add('hidden');
+                btnInstall?.classList.add('hidden');
+                document.getElementById('pwa-banner')?.classList.add('hidden');
                 showToast('success', 'Aplikasi Control Box FG berhasil terpasang!');
             });
         }
 
         async function triggerInstallPWA() {
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            if (isIOS) {
-                openModal('iosInstallModal');
-                return;
-            }
             if (deferredInstallPrompt) {
                 deferredInstallPrompt.prompt();
                 const { outcome } = await deferredInstallPrompt.userChoice;
@@ -843,7 +623,7 @@
                     deferredInstallPrompt = null;
                 }
             } else {
-                showToast('info', 'Gunakan menu browser (⋮) lalu pilih "Install App / Tambahkan ke Layar Utama".');
+                openModal('iosInstallModal');
             }
         }
 
@@ -917,6 +697,7 @@
             try {
                 const response = await fetch(GAS_API_URL, {
                     method: 'POST',
+                    redirect: 'follow',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ action, ...payload })
                 });
