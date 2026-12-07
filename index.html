@@ -168,15 +168,15 @@
                     </div>
                     <div class="col-span-2 sm:col-span-1">
                         <label for="report-boxtype" class="block text-[11px] sm:text-xs font-semibold text-slate-600 mb-1">Filter Tipe Box</label>
-                        <select id="report-boxtype" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none">
+                        <select id="report-boxtype" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none">
                             <option value="all">Semua Tipe Box</option>
                         </select>
                     </div>
-                    <div class="col-span-2 sm:col-span-1 flex gap-2">
-                        <button type="button" onclick="resetFilterToToday()" title="Reset ke Hari Ini" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold text-xs sm:text-sm py-2 sm:py-2.5 px-3 sm:px-3.5 rounded-xl transition whitespace-nowrap">
+                    <div class="col-span-2 sm:col-span-1 flex items-center gap-2">
+                        <button type="button" onclick="resetFilterToToday()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold text-xs sm:text-sm py-2 sm:py-2.5 px-3 rounded-xl transition">
                             Hari Ini
                         </button>
-                        <button id="view-report-btn" onclick="fetchAndDisplayReport()" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm py-2 sm:py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                        <button type="button" id="view-report-btn" onclick="fetchAndDisplayReport()" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm py-2 sm:py-2.5 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-rotate"></i>
                             <span>Tampilkan</span>
                         </button>
@@ -184,15 +184,15 @@
                 </div>
             </div>
 
-            <!-- 4 Summary Cards: Stock IN, Stock OUT, Plan Used Prod, Disposal (Clickable Detail) -->
-            <div id="report-summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5"></div>
+            <!-- 4 Interactive Summary Cards (Stock IN, Stock OUT, Plan Used Prod, Disposal) -->
+            <div id="report-summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
 
-            <!-- Main Chart Container (Horizontal Bar agar SEMUA Type Box tampil jelas) -->
+            <!-- Main Chart Container (Horizontal Bar Pareto 10 Item Sliding) -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
                     <div>
-                        <h3 id="main-chart-title" class="text-sm sm:text-lg font-bold text-slate-900">Perbandingan Stock Saat Ini vs Kebutuhan Produksi (Semua Type Box)</h3>
-                        <p id="main-chart-subtitle" class="text-[11px] sm:text-xs text-slate-500">Batang merah menandakan Stock Saat Ini lebih kecil dari Kebutuhan Produksi</p>
+                        <h3 id="main-chart-title" class="text-sm sm:text-lg font-bold text-slate-900">Pareto Stock Saat Ini vs Kebutuhan Produksi (Top 10 Minus)</h3>
+                        <p id="main-chart-subtitle" class="text-[11px] sm:text-xs text-slate-500">Diurutkan dari stok paling minus (shortage terbesar) • Geser atau klik navigasi per 10 item</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-bold">
@@ -205,8 +205,27 @@
                         </div>
                     </div>
                 </div>
-                <div class="w-full overflow-x-auto">
-                    <div id="main-chart-wrapper" class="relative w-full" style="height: 420px;">
+
+                <!-- Kontrol Sliding Per 10 Item -->
+                <div id="chart-slider-controls" class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="chart-prev-btn" onclick="changeChartPage(-1)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-300 text-slate-700 text-xs font-bold transition flex items-center gap-1">
+                            <i class="fa-solid fa-chevron-left"></i>
+                            <span>Prev 10</span>
+                        </button>
+                        <button type="button" id="chart-next-btn" onclick="changeChartPage(1)" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-300 text-slate-700 text-xs font-bold transition flex items-center gap-1">
+                            <span>Next 10</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div id="chart-page-dots" class="flex items-center gap-1 overflow-x-auto max-w-[200px] sm:max-w-xs py-0.5"></div>
+                    <span id="chart-range-badge" class="text-[11px] font-bold text-blue-900 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">
+                        Menampilkan 1–10 dari 0
+                    </span>
+                </div>
+
+                <div class="w-full overflow-x-auto touch-pan-y" id="chart-touch-area">
+                    <div id="main-chart-wrapper" class="relative w-full" style="height: 390px;">
                         <canvas id="mainChart"></canvas>
                     </div>
                 </div>
@@ -1043,7 +1062,9 @@
             disposalFiles: [],
             activeQRTarget: 'in',
             qrStream: null,
-            chartMode: 'stock_vs_plan'
+            chartMode: 'stock_vs_plan',
+            chartPage: 0,
+            chartPageSize: 10
         };
 
         let mainChartInstance = null;
@@ -1082,6 +1103,7 @@
 
             addNewItemRow('in');
             addNewItemRow('out');
+            setupChartSwipeGesture();
 
             loadMasterData().then(() => {
                 fetchAndDisplayReport();
@@ -1184,6 +1206,16 @@
 
             const planBoxSelect = document.getElementById('plan-manual-box');
             if (planBoxSelect) planBoxSelect.innerHTML = optionsHtml;
+
+            const reportBoxSelect = document.getElementById('report-boxtype');
+            if (reportBoxSelect) {
+                const prevSelected = reportBoxSelect.value || 'all';
+                reportBoxSelect.innerHTML = '<option value="all">Semua Tipe Box</option>' +
+                    appState.boxTypes.map(b => `<option value="${b}">${b}</option>`).join('');
+                if (prevSelected === 'all' || appState.boxTypes.includes(prevSelected)) {
+                    reportBoxSelect.value = prevSelected;
+                }
+            }
 
             const editPlanBoxSelect = document.getElementById('edit-plan-box');
             if (editPlanBoxSelect) editPlanBoxSelect.innerHTML = optionsHtml;
@@ -1528,14 +1560,18 @@
             const startDate = document.getElementById('report-start-date')?.value || getTodayWIBISO();
             const endDate = document.getElementById('report-end-date')?.value || startDate;
             const btn = document.getElementById('view-report-btn');
-            const origHTML = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memuat...</span>';
+            const origHTML = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memuat...</span>';
+            }
 
             const res = await callBackendAPI('getReport', { startDate, endDate });
 
-            btn.disabled = false;
-            btn.innerHTML = origHTML;
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origHTML;
+            }
 
             if (res.status === 'success') {
                 appState.reportData = res.data;
@@ -1741,6 +1777,7 @@
 
         function switchChartMode(mode) {
             appState.chartMode = mode;
+            appState.chartPage = 0;
             const btnPlan = document.getElementById('chart-mode-plan');
             const btnInOut = document.getElementById('chart-mode-inout');
             if (btnPlan && btnInOut) {
@@ -1756,6 +1793,60 @@
             createMainChart(selectedBoxType);
         }
 
+        function changeChartPage(delta) {
+            appState.chartPage = Math.max(0, appState.chartPage + delta);
+            const selectedBoxType = document.getElementById('report-boxtype')?.value || 'all';
+            createMainChart(selectedBoxType);
+        }
+
+        function goToChartPage(pageIdx) {
+            appState.chartPage = pageIdx;
+            const selectedBoxType = document.getElementById('report-boxtype')?.value || 'all';
+            createMainChart(selectedBoxType);
+        }
+
+        function setupChartSwipeGesture() {
+            const area = document.getElementById('chart-touch-area');
+            if (!area) return;
+            let touchStartX = 0;
+            area.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            area.addEventListener('touchend', (e) => {
+                const diff = e.changedTouches[0].screenX - touchStartX;
+                if (Math.abs(diff) > 50) {
+                    changeChartPage(diff < 0 ? 1 : -1);
+                }
+            }, { passive: true });
+        }
+
+        function updateChartSliderUI(totalItems) {
+            const pageSize = appState.chartPageSize;
+            const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+            if (appState.chartPage >= totalPages) appState.chartPage = totalPages - 1;
+
+            const startIdx = totalItems === 0 ? 0 : appState.chartPage * pageSize + 1;
+            const endIdx = Math.min(totalItems, (appState.chartPage + 1) * pageSize);
+
+            const prevBtn = document.getElementById('chart-prev-btn');
+            const nextBtn = document.getElementById('chart-next-btn');
+            const badge = document.getElementById('chart-range-badge');
+            const dotsEl = document.getElementById('chart-page-dots');
+
+            if (prevBtn) prevBtn.disabled = appState.chartPage <= 0;
+            if (nextBtn) nextBtn.disabled = appState.chartPage >= totalPages - 1;
+            if (badge) badge.textContent = `Item ${startIdx}–${endIdx} dari ${totalItems}`;
+
+            if (dotsEl) {
+                dotsEl.innerHTML = Array.from({ length: totalPages }, (_, i) => `
+                    <button type="button" onclick="goToChartPage(${i})"
+                        class="w-6 h-6 rounded-lg text-[11px] font-bold shrink-0 transition ${i === appState.chartPage ? 'bg-blue-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-100'}">
+                        ${i + 1}
+                    </button>
+                `).join('');
+            }
+        }
+
         function createMainChart(selectedBoxType) {
             const canvas = document.getElementById('mainChart');
             const wrapper = document.getElementById('main-chart-wrapper');
@@ -1765,6 +1856,7 @@
 
             const titleEl = document.getElementById('main-chart-title');
             const subEl = document.getElementById('main-chart-subtitle');
+            const pageSize = appState.chartPageSize;
 
             if (appState.chartMode === 'stock_vs_plan') {
                 const currentMap = getCurrentStockMap();
@@ -1773,24 +1865,34 @@
                     planMap[item.tipeBox] = (planMap[item.tipeBox] || 0) + (parseInt(item.kebutuhanBox, 10) || 0);
                 });
 
-                let boxes = Array.from(new Set([...appState.boxTypes, ...Object.keys(currentMap), ...Object.keys(planMap)])).sort();
+                let allBoxes = Array.from(new Set([...appState.boxTypes, ...Object.keys(currentMap), ...Object.keys(planMap)]));
                 if (selectedBoxType !== 'all') {
-                    boxes = boxes.filter(b => b === selectedBoxType);
+                    allBoxes = allBoxes.filter(b => b === selectedBoxType);
                 }
 
-                // Tinggi dinamis agar semua item box tampil jelas tanpa terpotong
+                // Pareto: Urutkan dari yang paling MINUS (Gap = Stock Saat Ini - Kebutuhan Produksi terkecil/negatif)
+                allBoxes.sort((a, b) => {
+                    const gapA = (currentMap[a] || 0) - (planMap[a] || 0);
+                    const gapB = (currentMap[b] || 0) - (planMap[b] || 0);
+                    if (gapA !== gapB) return gapA - gapB;
+                    return (planMap[b] || 0) - (planMap[a] || 0);
+                });
+
+                updateChartSliderUI(allBoxes.length);
+                const pageBoxes = allBoxes.slice(appState.chartPage * pageSize, (appState.chartPage + 1) * pageSize);
+
                 if (wrapper) {
-                    const dynamicHeight = Math.max(340, boxes.length * 36 + 70);
+                    const dynamicHeight = Math.max(320, pageBoxes.length * 36 + 65);
                     wrapper.style.height = `${dynamicHeight}px`;
                 }
 
-                const stockValues = boxes.map(b => currentMap[b] || 0);
-                const planValues = boxes.map(b => planMap[b] || 0);
+                const stockValues = pageBoxes.map(b => currentMap[b] || 0);
+                const planValues = pageBoxes.map(b => planMap[b] || 0);
 
                 mainChartInstance = new Chart(ctx, {
                     type: 'bar',
                     data: {
-                        labels: boxes,
+                        labels: pageBoxes,
                         datasets: [
                             {
                                 label: 'Stock Saat Ini',
@@ -1829,7 +1931,7 @@
                             }
                         },
                         scales: {
-                            x: { beginAtZero: true, ticks: { precision: 0 } },
+                            x: { ticks: { precision: 0 } },
                             y: {
                                 grid: { display: false },
                                 ticks: { autoSkip: false, font: { size: 11, weight: '600' } }
@@ -1838,8 +1940,10 @@
                     }
                 });
 
-                if (titleEl) titleEl.textContent = `Perbandingan Stock Saat Ini vs Kebutuhan Produksi (${boxes.length} Type Box)`;
-                if (subEl) subEl.textContent = 'Batang merah menandakan Stock Saat Ini lebih kecil dari Kebutuhan Produksi (Minus / Waiting Return Customer)';
+                const startNum = allBoxes.length === 0 ? 0 : appState.chartPage * pageSize + 1;
+                const endNum = Math.min(allBoxes.length, (appState.chartPage + 1) * pageSize);
+                if (titleEl) titleEl.textContent = `Pareto Stok vs Plan (#${startNum}–${endNum} dari ${allBoxes.length} Type Box)`;
+                if (subEl) subEl.textContent = 'Diurutkan dari stok paling minus (shortage terbesar) • Gunakan tombol Prev/Next atau geser layar';
             } else {
                 const inMap = {};
                 const outMap = {};
@@ -1850,21 +1954,27 @@
                     });
                 });
 
-                let boxes = Array.from(new Set([...appState.boxTypes, ...Object.keys(inMap), ...Object.keys(outMap)])).sort();
-                if (selectedBoxType !== 'all') boxes = boxes.filter(b => b === selectedBoxType);
+                let allBoxes = Array.from(new Set([...appState.boxTypes, ...Object.keys(inMap), ...Object.keys(outMap)]));
+                if (selectedBoxType !== 'all') allBoxes = allBoxes.filter(b => b === selectedBoxType);
+
+                // Pareto aktivitas terbanyak
+                allBoxes.sort((a, b) => ((inMap[b] || 0) + (outMap[b] || 0)) - ((inMap[a] || 0) + (outMap[a] || 0)));
+
+                updateChartSliderUI(allBoxes.length);
+                const pageBoxes = allBoxes.slice(appState.chartPage * pageSize, (appState.chartPage + 1) * pageSize);
 
                 if (wrapper) {
-                    const dynamicHeight = Math.max(340, boxes.length * 36 + 70);
+                    const dynamicHeight = Math.max(320, pageBoxes.length * 36 + 65);
                     wrapper.style.height = `${dynamicHeight}px`;
                 }
 
                 mainChartInstance = new Chart(ctx, {
                     type: 'bar',
                     data: {
-                        labels: boxes,
+                        labels: pageBoxes,
                         datasets: [
-                            { label: 'Stock IN', data: boxes.map(b => inMap[b] || 0), backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 4, barPercentage: 0.8, categoryPercentage: 0.85 },
-                            { label: 'Stock OUT', data: boxes.map(b => outMap[b] || 0), backgroundColor: 'rgba(249, 115, 22, 0.85)', borderRadius: 4, barPercentage: 0.8, categoryPercentage: 0.85 }
+                            { label: 'Stock IN', data: pageBoxes.map(b => inMap[b] || 0), backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 4, barPercentage: 0.8, categoryPercentage: 0.85 },
+                            { label: 'Stock OUT', data: pageBoxes.map(b => outMap[b] || 0), backgroundColor: 'rgba(249, 115, 22, 0.85)', borderRadius: 4, barPercentage: 0.8, categoryPercentage: 0.85 }
                         ]
                     },
                     options: {
@@ -1882,8 +1992,10 @@
                     }
                 });
 
-                if (titleEl) titleEl.textContent = `Perbandingan Total Stock IN vs Stock OUT (${boxes.length} Type Box)`;
-                if (subEl) subEl.textContent = 'Akumulasi pergerakan masuk dan keluar seluruh jenis box pada periode terpilih';
+                const startNum = allBoxes.length === 0 ? 0 : appState.chartPage * pageSize + 1;
+                const endNum = Math.min(allBoxes.length, (appState.chartPage + 1) * pageSize);
+                if (titleEl) titleEl.textContent = `Pareto Stock IN vs OUT (#${startNum}–${endNum} dari ${allBoxes.length} Type Box)`;
+                if (subEl) subEl.textContent = 'Diurutkan dari pergerakan box terbanyak per 10 item';
             }
         }
 
