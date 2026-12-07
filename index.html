@@ -35,51 +35,52 @@
         }
     </script>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-blue-900 selection:text-white">
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col overflow-x-hidden selection:bg-blue-900 selection:text-white">
 
     <!-- ==================== TOP NAVBAR ==================== -->
     <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 border-b border-slate-800">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
             <!-- Brand & Logo KBI -->
-            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('report')">
-                <div class="bg-white p-1.5 rounded-xl shadow-sm flex items-center justify-center shrink-0">
-                    <svg width="36" height="30" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo KBI">
+            <div class="flex items-center gap-2 sm:gap-3 cursor-pointer min-w-0" onclick="switchTab('report')">
+                <div class="bg-white p-1 sm:p-1.5 rounded-xl shadow-sm flex items-center justify-center shrink-0">
+                    <svg class="w-7 h-6 sm:w-9 sm:h-7" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo KBI">
                         <path d="M6 26 L34 15 L34 85 L6 74 L16 50 Z" fill="#E62E00"/>
                         <path d="M39 13 L57 6 L57 94 L39 87 Z" fill="#E62E00"/>
                         <path d="M63 6 L81 13 L81 87 L63 94 Z" fill="#E62E00"/>
                         <path d="M86 15 L114 26 L104 50 L114 74 L86 85 Z" fill="#E62E00"/>
                     </svg>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none text-white">CONTROL BOX FG</h1>
-                        <span id="mode-badge" class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">LIVE GAS</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <h1 class="font-extrabold text-sm sm:text-lg tracking-tight leading-none text-white truncate">CONTROL BOX FG</h1>
+                        <span id="mode-badge" class="hidden md:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">LIVE GAS</span>
                     </div>
-                    <p class="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">PT. Kyoraku Blowmolding Indonesia</p>
+                    <p class="text-[10px] sm:text-xs text-slate-400 font-medium mt-0.5 truncate">PT. Kyoraku Blowmolding Indonesia</p>
                 </div>
             </div>
 
             <!-- Action Controls (Install PWA + Login / Active Session) -->
-            <div class="flex items-center gap-2">
-                <button id="btn-install-pwa" onclick="triggerInstallPWA()" class="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm transition">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="btn-install-pwa" onclick="triggerInstallPWA()" title="Install Aplikasi PWA" class="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-xl shadow-sm transition">
                     <i class="fa-solid fa-download"></i>
-                    <span>Install App</span>
+                    <span class="hidden sm:inline">Install App</span>
                 </button>
 
-                <button id="btn-open-login" onclick="openLoginModal()" class="flex items-center gap-2 bg-kbi-red hover:bg-kbi-darkred text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-md transition">
+                <button id="btn-open-login" onclick="openLoginModal()" class="flex items-center gap-1.5 sm:gap-2 bg-kbi-red hover:bg-kbi-darkred text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-2 rounded-xl shadow-md transition">
                     <i class="fa-solid fa-right-to-bracket"></i>
-                    <span>Masuk / Input Data</span>
+                    <span class="hidden xs:inline sm:inline">Masuk</span>
+                    <span class="hidden md:inline">/ Input Data</span>
                 </button>
 
-                <div id="active-user-pill" class="hidden items-center gap-2 bg-slate-800 border border-slate-700 pl-3 pr-1.5 py-1 rounded-xl">
+                <div id="active-user-pill" class="hidden items-center gap-1.5 sm:gap-2 bg-slate-800 border border-slate-700 pl-2.5 pr-1 py-1 rounded-xl">
                     <div class="text-left leading-tight">
-                        <div class="flex items-center gap-1.5">
-                            <span id="badge-role" class="text-[10px] font-bold uppercase px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-300">USER</span>
-                            <span id="active-user-name" class="text-xs font-bold text-white truncate max-w-[90px] sm:max-w-[140px]">Operator</span>
+                        <div class="flex items-center gap-1">
+                            <span id="badge-role" class="text-[9px] sm:text-[10px] font-bold uppercase px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-300">USER</span>
+                            <span id="active-user-name" class="text-[11px] sm:text-xs font-bold text-white truncate max-w-[68px] sm:max-w-[140px]">Operator</span>
                         </div>
-                        <p id="active-shift-date" class="text-[10px] text-slate-400">Shift-1 • Hari Ini</p>
+                        <p id="active-shift-date" class="hidden sm:block text-[10px] text-slate-400">Shift-1 • Hari Ini</p>
                     </div>
-                    <button onclick="logoutSession()" title="Keluar / Ganti User" class="bg-slate-700 hover:bg-red-600 text-slate-200 hover:text-white p-2 rounded-lg transition">
+                    <button onclick="logoutSession()" title="Keluar / Ganti User" class="bg-slate-700 hover:bg-red-600 text-slate-200 hover:text-white p-1.5 sm:p-2 rounded-lg transition">
                         <i class="fa-solid fa-power-off text-xs"></i>
                     </button>
                 </div>
@@ -88,94 +89,94 @@
 
         <!-- Secondary Navigation Bar -->
         <nav class="bg-slate-800/90 border-t border-slate-700/70">
-            <div class="max-w-6xl mx-auto px-4 flex items-center gap-1 overflow-x-auto py-1.5 text-xs sm:text-sm">
-                <button data-nav="report" onclick="switchTab('report')" class="nav-tab active flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition bg-blue-900 text-white shadow-sm">
+            <div class="max-w-6xl mx-auto px-3 sm:px-4 flex items-center gap-1 overflow-x-auto py-1.5 text-xs sm:text-sm no-scrollbar">
+                <button data-nav="report" onclick="switchTab('report')" class="nav-tab active flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition bg-blue-900 text-white shadow-sm shrink-0">
                     <i class="fa-solid fa-chart-pie"></i>
-                    <span>Dashboard Report</span>
+                    <span>Dashboard</span>
                 </button>
-                <button data-nav="plan-check" onclick="switchTab('plan-check')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-700/60">
+                <button data-nav="plan-check" onclick="switchTab('plan-check')" class="nav-tab flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-700/60 shrink-0">
                     <i class="fa-solid fa-clipboard-check text-cyan-400"></i>
-                    <span>Plan vs Stok Box</span>
+                    <span>Plan vs Stok</span>
                 </button>
-                <button data-nav="stock-in" onclick="requireAuthTab('stock-in')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-700/60">
+                <button data-nav="stock-in" onclick="requireAuthTab('stock-in')" class="nav-tab flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-700/60 shrink-0">
                     <i class="fa-solid fa-box-open text-emerald-400"></i>
                     <span>Stock IN</span>
                     <i class="fa-solid fa-lock text-[10px] text-slate-400 auth-lock-icon"></i>
                 </button>
-                <button data-nav="stock-out" onclick="requireAuthTab('stock-out')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-700/60">
+                <button data-nav="stock-out" onclick="requireAuthTab('stock-out')" class="nav-tab flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-700/60 shrink-0">
                     <i class="fa-solid fa-truck-ramp-box text-orange-400"></i>
                     <span>Stock OUT</span>
                     <i class="fa-solid fa-lock text-[10px] text-slate-400 auth-lock-icon"></i>
                 </button>
-                <button data-nav="disposal" onclick="requireAuthTab('disposal')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-700/60">
+                <button data-nav="disposal" onclick="requireAuthTab('disposal')" class="nav-tab flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-700/60 shrink-0">
                     <i class="fa-solid fa-trash-can text-red-400"></i>
-                    <span>Disposal (NG)</span>
+                    <span>Disposal</span>
                     <i class="fa-solid fa-lock text-[10px] text-slate-400 auth-lock-icon"></i>
                 </button>
-                <button id="nav-admin-btn" data-nav="admin" onclick="switchTab('admin')" class="hidden nav-tab items-center gap-2 px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-amber-300 hover:bg-slate-700/60">
+                <button id="nav-admin-btn" data-nav="admin" onclick="switchTab('admin')" class="hidden nav-tab items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-amber-300 hover:bg-slate-700/60 shrink-0">
                     <i class="fa-solid fa-shield-halved"></i>
-                    <span>Admin Panel</span>
+                    <span>Admin</span>
                 </button>
             </div>
         </nav>
     </header>
 
     <!-- ==================== MAIN CONTENT ==================== -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 overflow-x-hidden">
 
         <!-- ========================================================== -->
         <!-- SECTION 1: DASHBOARD REPORT (DEFAULT LANDING VIEW)         -->
         <!-- ========================================================== -->
-        <section id="view-report" class="space-y-6">
+        <section id="view-report" class="space-y-4 sm:space-y-6">
             <!-- Header Banner & Quick Actions -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span class="text-xs font-bold uppercase tracking-wider text-blue-900">Live Warehouse Monitoring</span>
+                        <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-blue-900">Live Warehouse Monitoring</span>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Dashboard Laporan Stok Box FG</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Klik setiap kartu ringkasan untuk detail Type Box atau export langsung ke Excel sesuai filter.</p>
+                    <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1">Dashboard Laporan Stok Box FG</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Klik kartu ringkasan untuk detail Type Box atau export langsung ke Excel sesuai filter.</p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="exportDashboardExcel()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition">
-                        <i class="fa-solid fa-file-excel text-emerald-400 text-base"></i>
-                        <span>Export Excel</span>
+                <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2">
+                    <button type="button" onclick="exportDashboardExcel()" class="flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm px-2.5 sm:px-3.5 py-2.5 rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-file-excel text-emerald-400 text-sm sm:text-base"></i>
+                        <span>Excel</span>
                     </button>
-                    <button onclick="openWhatsAppModal()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition">
-                        <i class="fa-brands fa-whatsapp text-base"></i>
-                        <span>Kirim Report WA</span>
+                    <button onclick="openWhatsAppModal()" class="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm px-2.5 sm:px-3.5 py-2.5 rounded-xl shadow-sm transition">
+                        <i class="fa-brands fa-whatsapp text-sm sm:text-base"></i>
+                        <span>Report WA</span>
                     </button>
-                    <button onclick="handleQuickInputCTA()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition">
+                    <button onclick="handleQuickInputCTA()" class="flex items-center justify-center gap-1.5 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm px-2.5 sm:px-3.5 py-2.5 rounded-xl shadow-sm transition">
                         <i class="fa-solid fa-pen-to-square"></i>
-                        <span>Input Transaksi</span>
+                        <span>Input</span>
                     </button>
                 </div>
             </div>
 
             <!-- Filter Bar (Daily Start Date - End Date, Default Today) -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4">
+                <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 items-end">
                     <div>
-                        <label for="report-start-date" class="block text-xs font-semibold text-slate-600 mb-1.5">Tanggal Mulai (Start)</label>
-                        <input type="date" id="report-start-date" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none">
+                        <label for="report-start-date" class="block text-[11px] sm:text-xs font-semibold text-slate-600 mb-1">Tanggal Mulai</label>
+                        <input type="date" id="report-start-date" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none">
                     </div>
                     <div>
-                        <label for="report-end-date" class="block text-xs font-semibold text-slate-600 mb-1.5">Tanggal Akhir (End)</label>
-                        <input type="date" id="report-end-date" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none">
+                        <label for="report-end-date" class="block text-[11px] sm:text-xs font-semibold text-slate-600 mb-1">Tanggal Akhir</label>
+                        <input type="date" id="report-end-date" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none">
                     </div>
-                    <div>
-                        <label for="report-boxtype" class="block text-xs font-semibold text-slate-600 mb-1.5">Filter Tipe Box</label>
-                        <select id="report-boxtype" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none">
+                    <div class="col-span-2 sm:col-span-1">
+                        <label for="report-boxtype" class="block text-[11px] sm:text-xs font-semibold text-slate-600 mb-1">Filter Tipe Box</label>
+                        <select id="report-boxtype" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none">
                             <option value="all">Semua Tipe Box</option>
                         </select>
                     </div>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="resetFilterToToday()" title="Reset ke Hari Ini" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold text-xs sm:text-sm py-2.5 px-3.5 rounded-xl transition whitespace-nowrap">
+                    <div class="col-span-2 sm:col-span-1 flex gap-2">
+                        <button type="button" onclick="resetFilterToToday()" title="Reset ke Hari Ini" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold text-xs sm:text-sm py-2 sm:py-2.5 px-3 sm:px-3.5 rounded-xl transition whitespace-nowrap">
                             Hari Ini
                         </button>
-                        <button id="view-report-btn" onclick="fetchAndDisplayReport()" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                        <button id="view-report-btn" onclick="fetchAndDisplayReport()" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm py-2 sm:py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
                             <i class="fa-solid fa-rotate"></i>
                             <span>Tampilkan</span>
                         </button>
@@ -184,14 +185,14 @@
             </div>
 
             <!-- 4 Summary Cards: Stock IN, Stock OUT, Plan Used Prod, Disposal (Clickable Detail) -->
-            <div id="report-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+            <div id="report-summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5"></div>
 
-            <!-- Main Chart Container (Perbandingan Per Type Box) -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <!-- Main Chart Container (Horizontal Bar agar SEMUA Type Box tampil jelas) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
                     <div>
-                        <h3 id="main-chart-title" class="text-base sm:text-lg font-bold text-slate-900">Perbandingan Stock Saat Ini vs Kebutuhan Produksi (Per Type Box)</h3>
-                        <p id="main-chart-subtitle" class="text-xs text-slate-500">Batang merah menandakan Stock Saat Ini lebih kecil dari Kebutuhan Produksi</p>
+                        <h3 id="main-chart-title" class="text-sm sm:text-lg font-bold text-slate-900">Perbandingan Stock Saat Ini vs Kebutuhan Produksi (Semua Type Box)</h3>
+                        <p id="main-chart-subtitle" class="text-[11px] sm:text-xs text-slate-500">Batang merah menandakan Stock Saat Ini lebih kecil dari Kebutuhan Produksi</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-bold">
@@ -204,39 +205,72 @@
                         </div>
                     </div>
                 </div>
-                <div class="relative w-full h-80 sm:h-96">
-                    <canvas id="mainChart"></canvas>
+                <div class="w-full overflow-x-auto">
+                    <div id="main-chart-wrapper" class="relative w-full" style="height: 420px;">
+                        <canvas id="mainChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Kebutuhan Box Base on Plan vs Stock (Langsung Setelah Grafik) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm sm:text-lg font-bold text-slate-900">Kebutuhan Box Base on Plan vs Stock</h3>
+                        <p class="text-[11px] sm:text-xs text-slate-500">Perbandingan langsung Stock Saat Ini dengan Kebutuhan Produksi per Type Box & Line</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="dashboard-plan-badge" class="text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1 rounded-full bg-slate-100 text-slate-700">Menunggu Data Plan</span>
+                        <button type="button" onclick="switchTab('plan-check')" class="text-xs font-bold text-blue-900 hover:underline px-2 py-1">
+                            Kelola Plan →
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[620px]">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-[11px] sm:text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-3 sm:px-4 font-bold">Type Box</th>
+                                <th class="py-3 px-3 sm:px-4 font-bold text-right text-blue-900">Stock Saat Ini</th>
+                                <th class="py-3 px-3 sm:px-4 font-bold text-right text-purple-800">Kebutuhan Produksi</th>
+                                <th class="py-3 px-3 sm:px-4 font-bold text-right">Gap</th>
+                                <th class="py-3 px-3 sm:px-4 font-bold">Detail Line</th>
+                                <th class="py-3 px-3 sm:px-4 font-bold text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboard-plan-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                    </table>
                 </div>
             </div>
 
             <!-- Tabel Ringkasan Stok per Tipe Box -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h3 class="text-base sm:text-lg font-bold text-slate-900">Ringkasan Pergerakan per Tipe Box</h3>
-                        <p class="text-xs text-slate-500">Rekapitulasi Begin Stock, IN, OUT, Disposal, dan Current Stock periode terpilih</p>
+                        <h3 class="text-sm sm:text-lg font-bold text-slate-900">Ringkasan Pergerakan per Tipe Box</h3>
+                        <p class="text-[11px] sm:text-xs text-slate-500">Rekapitulasi Begin Stock, IN, OUT, Disposal, dan Current Stock periode terpilih</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span id="table-period-badge" class="text-xs font-bold bg-blue-50 text-blue-900 px-3 py-1 rounded-full border border-blue-200">-</span>
-                        <button type="button" onclick="exportDashboardExcel()" class="text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full transition flex items-center gap-1.5">
+                        <span id="table-period-badge" class="text-[11px] sm:text-xs font-bold bg-blue-50 text-blue-900 px-2.5 sm:px-3 py-1 rounded-full border border-blue-200">-</span>
+                        <button type="button" onclick="exportDashboardExcel()" class="text-[11px] sm:text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 sm:px-3 py-1 rounded-full transition flex items-center gap-1.5">
                             <i class="fa-solid fa-file-excel"></i>
-                            <span>Download .xlsx</span>
+                            <span>.xlsx</span>
                         </button>
                     </div>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                    <table class="w-full text-left border-collapse min-w-[560px]">
                         <thead>
-                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
-                                <th class="py-3.5 px-4 font-bold">Tipe Box</th>
-                                <th class="py-3.5 px-4 font-bold text-right text-slate-700">Begin Stock</th>
-                                <th class="py-3.5 px-4 font-bold text-right text-emerald-700">Stock IN</th>
-                                <th class="py-3.5 px-4 font-bold text-right text-orange-700">Stock OUT</th>
-                                <th class="py-3.5 px-4 font-bold text-right text-red-700">Disposal</th>
-                                <th class="py-3.5 px-4 font-bold text-right text-blue-900">Current Stock</th>
+                            <tr class="bg-slate-50 text-slate-600 text-[11px] sm:text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-3 sm:px-4 font-bold">Tipe Box</th>
+                                <th class="py-3 px-3 sm:px-4 font-bold text-right text-slate-700">Begin Stock</th>
+                                <th class="py-3 px-3 sm:px-4 font-bold text-right text-emerald-700">Stock IN</th>
+                                <th class="py-3 px-3 sm:px-4 font-bold text-right text-orange-700">Stock OUT</th>
+                                <th class="py-3 px-3 sm:px-4 font-bold text-right text-red-700">Disposal</th>
+                                <th class="py-3 px-3 sm:px-4 font-bold text-right text-blue-900">Current Stock</th>
                             </tr>
                         </thead>
-                        <tbody id="box-summary-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        <tbody id="box-summary-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
                     </table>
                 </div>
             </div>
@@ -1522,47 +1556,47 @@
             });
 
             container.innerHTML = `
-                <div onclick="openCardDetailModal('in')" class="cursor-pointer bg-gradient-to-br from-emerald-500 to-emerald-700 text-white rounded-2xl p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center justify-between">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Stock IN</p>
-                        <p class="text-2xl font-extrabold mt-1">+${totalIn.toLocaleString('id-ID')}</p>
-                        <p class="text-[10px] text-emerald-100 mt-1 flex items-center gap-1"><i class="fa-solid fa-magnifying-glass-plus"></i> Klik detail type box</p>
+                <div onclick="openCardDetailModal('in')" class="cursor-pointer bg-gradient-to-br from-emerald-500 to-emerald-700 text-white rounded-2xl p-3.5 sm:p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-100 truncate">Stock IN</p>
+                        <p class="text-xl sm:text-2xl font-extrabold mt-0.5 sm:mt-1 truncate">+${totalIn.toLocaleString('id-ID')}</p>
+                        <p class="text-[10px] text-emerald-100 mt-1 flex items-center gap-1 truncate"><i class="fa-solid fa-magnifying-glass-plus"></i> Detail box</p>
                     </div>
-                    <div class="bg-white/20 p-3 rounded-xl">
-                        <i class="fa-solid fa-arrow-down text-xl"></i>
-                    </div>
-                </div>
-
-                <div onclick="openCardDetailModal('out')" class="cursor-pointer bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-2xl p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center justify-between">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-orange-100">Stock OUT</p>
-                        <p class="text-2xl font-extrabold mt-1">-${totalOut.toLocaleString('id-ID')}</p>
-                        <p class="text-[10px] text-orange-100 mt-1 flex items-center gap-1"><i class="fa-solid fa-magnifying-glass-plus"></i> Klik detail type box</p>
-                    </div>
-                    <div class="bg-white/20 p-3 rounded-xl">
-                        <i class="fa-solid fa-arrow-up text-xl"></i>
+                    <div class="bg-white/20 p-2.5 sm:p-3 rounded-xl shrink-0">
+                        <i class="fa-solid fa-arrow-down text-base sm:text-xl"></i>
                     </div>
                 </div>
 
-                <div onclick="openCardDetailModal('plan')" class="cursor-pointer bg-gradient-to-br from-indigo-600 to-blue-900 text-white rounded-2xl p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center justify-between">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Plan Used Prod</p>
-                        <p class="text-2xl font-extrabold mt-1">${totalPlanProd.toLocaleString('id-ID')}</p>
-                        <p class="text-[10px] text-indigo-200 mt-1 flex items-center gap-1"><i class="fa-solid fa-magnifying-glass-plus"></i> Klik detail kebutuhan</p>
+                <div onclick="openCardDetailModal('out')" class="cursor-pointer bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-2xl p-3.5 sm:p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-orange-100 truncate">Stock OUT</p>
+                        <p class="text-xl sm:text-2xl font-extrabold mt-0.5 sm:mt-1 truncate">-${totalOut.toLocaleString('id-ID')}</p>
+                        <p class="text-[10px] text-orange-100 mt-1 flex items-center gap-1 truncate"><i class="fa-solid fa-magnifying-glass-plus"></i> Detail box</p>
                     </div>
-                    <div class="bg-white/20 p-3 rounded-xl">
-                        <i class="fa-solid fa-industry text-xl"></i>
+                    <div class="bg-white/20 p-2.5 sm:p-3 rounded-xl shrink-0">
+                        <i class="fa-solid fa-arrow-up text-base sm:text-xl"></i>
                     </div>
                 </div>
 
-                <div onclick="openCardDetailModal('disposal')" class="cursor-pointer bg-gradient-to-br from-red-600 to-rose-700 text-white rounded-2xl p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center justify-between">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-red-100">Disposal</p>
-                        <p class="text-2xl font-extrabold mt-1">${totalDisposal.toLocaleString('id-ID')}</p>
-                        <p class="text-[10px] text-red-100 mt-1 flex items-center gap-1"><i class="fa-solid fa-magnifying-glass-plus"></i> Klik detail NG box</p>
+                <div onclick="openCardDetailModal('plan')" class="cursor-pointer bg-gradient-to-br from-indigo-600 to-blue-900 text-white rounded-2xl p-3.5 sm:p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-indigo-200 truncate">Plan Used Prod</p>
+                        <p class="text-xl sm:text-2xl font-extrabold mt-0.5 sm:mt-1 truncate">${totalPlanProd.toLocaleString('id-ID')}</p>
+                        <p class="text-[10px] text-indigo-200 mt-1 flex items-center gap-1 truncate"><i class="fa-solid fa-magnifying-glass-plus"></i> Detail plan</p>
                     </div>
-                    <div class="bg-white/20 p-3 rounded-xl">
-                        <i class="fa-solid fa-trash-can text-xl"></i>
+                    <div class="bg-white/20 p-2.5 sm:p-3 rounded-xl shrink-0">
+                        <i class="fa-solid fa-industry text-base sm:text-xl"></i>
+                    </div>
+                </div>
+
+                <div onclick="openCardDetailModal('disposal')" class="cursor-pointer bg-gradient-to-br from-red-600 to-rose-700 text-white rounded-2xl p-3.5 sm:p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-red-100 truncate">Disposal</p>
+                        <p class="text-xl sm:text-2xl font-extrabold mt-0.5 sm:mt-1 truncate">${totalDisposal.toLocaleString('id-ID')}</p>
+                        <p class="text-[10px] text-red-100 mt-1 flex items-center gap-1 truncate"><i class="fa-solid fa-magnifying-glass-plus"></i> Detail NG</p>
+                    </div>
+                    <div class="bg-white/20 p-2.5 sm:p-3 rounded-xl shrink-0">
+                        <i class="fa-solid fa-trash-can text-base sm:text-xl"></i>
                     </div>
                 </div>
             `;
@@ -1587,6 +1621,7 @@
 
         function createMainChart(selectedBoxType) {
             const canvas = document.getElementById('mainChart');
+            const wrapper = document.getElementById('main-chart-wrapper');
             if (!canvas || !appState.reportData) return;
             const ctx = canvas.getContext('2d');
             if (mainChartInstance) mainChartInstance.destroy();
@@ -1601,12 +1636,15 @@
                     planMap[item.tipeBox] = (planMap[item.tipeBox] || 0) + (parseInt(item.kebutuhanBox, 10) || 0);
                 });
 
-                let boxes = Array.from(new Set([...Object.keys(currentMap), ...Object.keys(planMap)])).sort();
+                let boxes = Array.from(new Set([...appState.boxTypes, ...Object.keys(currentMap), ...Object.keys(planMap)])).sort();
                 if (selectedBoxType !== 'all') {
                     boxes = boxes.filter(b => b === selectedBoxType);
-                } else {
-                    const activeBoxes = boxes.filter(b => (currentMap[b] || 0) !== 0 || (planMap[b] || 0) > 0);
-                    if (activeBoxes.length > 0) boxes = activeBoxes;
+                }
+
+                // Tinggi dinamis agar semua item box tampil jelas tanpa terpotong
+                if (wrapper) {
+                    const dynamicHeight = Math.max(340, boxes.length * 36 + 70);
+                    wrapper.style.height = `${dynamicHeight}px`;
                 }
 
                 const stockValues = boxes.map(b => currentMap[b] || 0);
@@ -1621,17 +1659,22 @@
                                 label: 'Stock Saat Ini',
                                 data: stockValues,
                                 backgroundColor: stockValues.map((v, i) => v < planValues[i] ? 'rgba(220, 38, 38, 0.85)' : 'rgba(30, 58, 138, 0.88)'),
-                                borderRadius: 6
+                                borderRadius: 4,
+                                barPercentage: 0.8,
+                                categoryPercentage: 0.85
                             },
                             {
                                 label: 'Kebutuhan Produksi (Plan)',
                                 data: planValues,
                                 backgroundColor: 'rgba(124, 58, 237, 0.82)',
-                                borderRadius: 6
+                                borderRadius: 4,
+                                barPercentage: 0.8,
+                                categoryPercentage: 0.85
                             }
                         ]
                     },
                     options: {
+                        indexAxis: 'y',
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
@@ -1649,13 +1692,16 @@
                             }
                         },
                         scales: {
-                            x: { grid: { display: false } },
-                            y: { beginAtZero: true, ticks: { precision: 0 } }
+                            x: { beginAtZero: true, ticks: { precision: 0 } },
+                            y: {
+                                grid: { display: false },
+                                ticks: { autoSkip: false, font: { size: 11, weight: '600' } }
+                            }
                         }
                     }
                 });
 
-                if (titleEl) titleEl.textContent = 'Perbandingan Stock Saat Ini vs Kebutuhan Produksi (Per Type Box)';
+                if (titleEl) titleEl.textContent = `Perbandingan Stock Saat Ini vs Kebutuhan Produksi (${boxes.length} Type Box)`;
                 if (subEl) subEl.textContent = 'Batang merah menandakan Stock Saat Ini lebih kecil dari Kebutuhan Produksi (Minus / Waiting Return Customer)';
             } else {
                 const inMap = {};
@@ -1667,31 +1713,40 @@
                     });
                 });
 
-                let boxes = Array.from(new Set([...Object.keys(inMap), ...Object.keys(outMap)])).sort();
+                let boxes = Array.from(new Set([...appState.boxTypes, ...Object.keys(inMap), ...Object.keys(outMap)])).sort();
                 if (selectedBoxType !== 'all') boxes = boxes.filter(b => b === selectedBoxType);
+
+                if (wrapper) {
+                    const dynamicHeight = Math.max(340, boxes.length * 36 + 70);
+                    wrapper.style.height = `${dynamicHeight}px`;
+                }
 
                 mainChartInstance = new Chart(ctx, {
                     type: 'bar',
                     data: {
                         labels: boxes,
                         datasets: [
-                            { label: 'Stock IN', data: boxes.map(b => inMap[b] || 0), backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 6 },
-                            { label: 'Stock OUT', data: boxes.map(b => outMap[b] || 0), backgroundColor: 'rgba(249, 115, 22, 0.85)', borderRadius: 6 }
+                            { label: 'Stock IN', data: boxes.map(b => inMap[b] || 0), backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 4, barPercentage: 0.8, categoryPercentage: 0.85 },
+                            { label: 'Stock OUT', data: boxes.map(b => outMap[b] || 0), backgroundColor: 'rgba(249, 115, 22, 0.85)', borderRadius: 4, barPercentage: 0.8, categoryPercentage: 0.85 }
                         ]
                     },
                     options: {
+                        indexAxis: 'y',
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: { legend: { position: 'top' } },
                         scales: {
-                            x: { grid: { display: false } },
-                            y: { beginAtZero: true, ticks: { precision: 0 } }
+                            x: { beginAtZero: true, ticks: { precision: 0 } },
+                            y: {
+                                grid: { display: false },
+                                ticks: { autoSkip: false, font: { size: 11, weight: '600' } }
+                            }
                         }
                     }
                 });
 
-                if (titleEl) titleEl.textContent = 'Perbandingan Total Stock IN vs Stock OUT (Per Type Box)';
-                if (subEl) subEl.textContent = 'Akumulasi pergerakan masuk dan keluar per jenis box pada periode terpilih';
+                if (titleEl) titleEl.textContent = `Perbandingan Total Stock IN vs Stock OUT (${boxes.length} Type Box)`;
+                if (subEl) subEl.textContent = 'Akumulasi pergerakan masuk dan keluar seluruh jenis box pada periode terpilih';
             }
         }
 
@@ -2037,14 +2092,22 @@
         function renderPlanComparison() {
             const availTbody = document.getElementById('plan-box-availability-tbody');
             const overallBadge = document.getElementById('plan-overall-badge');
-            if (!availTbody) return;
+            const dashTbody = document.getElementById('dashboard-plan-tbody');
+            const dashBadge = document.getElementById('dashboard-plan-badge');
+            const selectedBoxType = document.getElementById('report-boxtype')?.value || 'all';
 
             if (!appState.planItems || appState.planItems.length === 0) {
                 if (overallBadge) {
                     overallBadge.textContent = 'Belum Ada Data Plan';
                     overallBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700';
                 }
-                availTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs sm:text-sm">Upload file <strong>Plan Finishing.xlsx</strong> atau tambahkan kebutuhan box manual di atas untuk mengecek kecukupan stok.</td></tr>`;
+                if (dashBadge) {
+                    dashBadge.textContent = 'Belum Ada Data Plan';
+                    dashBadge.className = 'text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1 rounded-full bg-slate-100 text-slate-700';
+                }
+                const emptyMsg = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs sm:text-sm">Belum ada data Plan Finishing. Admin dapat mengupload file <strong>Plan Finishing.xlsx</strong> pada menu <strong>Plan vs Stok</strong>.</td></tr>`;
+                if (availTbody) availTbody.innerHTML = emptyMsg;
+                if (dashTbody) dashTbody.innerHTML = emptyMsg;
                 return;
             }
 
@@ -2060,45 +2123,63 @@
                 }
             });
 
-            let shortageCount = 0;
-            const summaryRows = Object.keys(needByBox).sort().map(box => {
-                const curr = currentMap[box] || 0;
-                const need = needByBox[box] || 0;
-                const gap = curr - need;
-                const isMinus = gap < 0;
-                if (isMinus) shortageCount++;
+            const buildRowsHTML = (filterBox) => {
+                let shortage = 0;
+                const keys = Object.keys(needByBox).sort().filter(b => filterBox === 'all' || b === filterBox);
+                const html = keys.map(box => {
+                    const curr = currentMap[box] || 0;
+                    const need = needByBox[box] || 0;
+                    const gap = curr - need;
+                    const isMinus = gap < 0;
+                    if (isMinus) shortage++;
 
-                const lineList = Array.from(linesByBox[box] || []);
-                const lineBadgesHtml = lineList.length > 0
-                    ? lineList.map(ln => `<span class="inline-block bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-semibold px-2 py-0.5 rounded-md mr-1 mb-1">${ln}</span>`).join('')
-                    : '<span class="text-xs text-slate-400">-</span>';
+                    const lineList = Array.from(linesByBox[box] || []);
+                    const lineBadgesHtml = lineList.length > 0
+                        ? lineList.map(ln => `<span class="inline-block bg-slate-100 border border-slate-300 text-slate-800 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md mr-1 mb-1">${ln}</span>`).join('')
+                        : '<span class="text-xs text-slate-400">-</span>';
 
-                return `
-                    <tr class="${isMinus ? 'bg-red-50/70' : 'hover:bg-slate-50'} transition">
-                        <td class="py-3 px-4 font-bold text-slate-900">${box}</td>
-                        <td class="py-3 px-4 text-right font-bold text-blue-900">${curr.toLocaleString('id-ID')}</td>
-                        <td class="py-3 px-4 text-right font-bold text-purple-800">${need.toLocaleString('id-ID')}</td>
-                        <td class="py-3 px-4 text-right font-extrabold ${isMinus ? 'text-red-700' : 'text-emerald-700'}">${gap >= 0 ? '+' : ''}${gap.toLocaleString('id-ID')}</td>
-                        <td class="py-3 px-4">${lineBadgesHtml}</td>
-                        <td class="py-3 px-4 text-center">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold ${isMinus ? 'bg-red-600 text-white' : 'bg-emerald-100 text-emerald-800'}">
-                                <i class="fa-solid ${isMinus ? 'fa-clock' : 'fa-circle-check'}"></i>
-                                ${isMinus ? 'Minus [waiting return customer]' : 'OK'}
-                            </span>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+                    return `
+                        <tr class="${isMinus ? 'bg-red-50/70' : 'hover:bg-slate-50'} transition">
+                            <td class="py-3 px-3 sm:px-4 font-bold text-slate-900 whitespace-nowrap">${box}</td>
+                            <td class="py-3 px-3 sm:px-4 text-right font-bold text-blue-900">${curr.toLocaleString('id-ID')}</td>
+                            <td class="py-3 px-3 sm:px-4 text-right font-bold text-purple-800">${need.toLocaleString('id-ID')}</td>
+                            <td class="py-3 px-3 sm:px-4 text-right font-extrabold ${isMinus ? 'text-red-700' : 'text-emerald-700'}">${gap >= 0 ? '+' : ''}${gap.toLocaleString('id-ID')}</td>
+                            <td class="py-3 px-3 sm:px-4">${lineBadgesHtml}</td>
+                            <td class="py-3 px-3 sm:px-4 text-center whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold ${isMinus ? 'bg-red-600 text-white' : 'bg-emerald-100 text-emerald-800'}">
+                                    <i class="fa-solid ${isMinus ? 'fa-clock' : 'fa-circle-check'}"></i>
+                                    ${isMinus ? 'Minus [waiting return customer]' : 'OK'}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+                return { html, shortage };
+            };
 
-            availTbody.innerHTML = summaryRows;
-
+            const fullResult = buildRowsHTML('all');
+            if (availTbody) availTbody.innerHTML = fullResult.html;
             if (overallBadge) {
-                if (shortageCount > 0) {
-                    overallBadge.textContent = `${shortageCount} Type Box Minus [waiting return customer]`;
+                if (fullResult.shortage > 0) {
+                    overallBadge.textContent = `${fullResult.shortage} Type Box Minus [waiting return customer]`;
                     overallBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-red-600 text-white';
                 } else {
                     overallBadge.textContent = 'SEMUA TYPE BOX OK';
                     overallBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-600 text-white';
+                }
+            }
+
+            const dashResult = buildRowsHTML(selectedBoxType);
+            if (dashTbody) {
+                dashTbody.innerHTML = dashResult.html || `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">Tidak ada kebutuhan plan untuk tipe box ${selectedBoxType}.</td></tr>`;
+            }
+            if (dashBadge) {
+                if (dashResult.shortage > 0) {
+                    dashBadge.textContent = `${dashResult.shortage} Type Box Minus`;
+                    dashBadge.className = 'text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3 py-1 rounded-full bg-red-600 text-white';
+                } else {
+                    dashBadge.textContent = 'SEMUA TYPE BOX OK';
+                    dashBadge.className = 'text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3 py-1 rounded-full bg-emerald-600 text-white';
                 }
             }
         }
