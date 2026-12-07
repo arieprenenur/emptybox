@@ -128,22 +128,26 @@
         <!-- ========================================================== -->
         <section id="view-report" class="space-y-6">
             <!-- Header Banner & Quick Actions -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span class="text-xs font-bold uppercase tracking-wider text-blue-900">Live Warehouse Monitoring</span>
                     </div>
                     <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Dashboard Laporan Stok Box FG</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Klik setiap kartu ringkasan di bawah untuk melihat rincian Type Box dan Qty secara mendetail.</p>
+                    <p class="text-xs sm:text-sm text-slate-500">Klik setiap kartu ringkasan untuk detail Type Box atau export langsung ke Excel sesuai filter.</p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <button onclick="openWhatsAppModal()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
-                        <i class="fa-brands fa-whatsapp text-base"></i>
-                        <span>Kirim Report via WhatsApp</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="exportDashboardExcel()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-file-excel text-emerald-400 text-base"></i>
+                        <span>Export Excel</span>
                     </button>
-                    <button onclick="handleQuickInputCTA()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+                    <button onclick="openWhatsAppModal()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>Kirim Report WA</span>
+                    </button>
+                    <button onclick="handleQuickInputCTA()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition">
                         <i class="fa-solid fa-pen-to-square"></i>
                         <span>Input Transaksi</span>
                     </button>
@@ -207,12 +211,18 @@
 
             <!-- Tabel Ringkasan Stok per Tipe Box -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h3 class="text-base sm:text-lg font-bold text-slate-900">Ringkasan Pergerakan per Tipe Box</h3>
                         <p class="text-xs text-slate-500">Rekapitulasi Begin Stock, IN, OUT, Disposal, dan Current Stock periode terpilih</p>
                     </div>
-                    <span id="table-period-badge" class="text-xs font-bold bg-blue-50 text-blue-900 px-3 py-1 rounded-full border border-blue-200">-</span>
+                    <div class="flex items-center gap-2">
+                        <span id="table-period-badge" class="text-xs font-bold bg-blue-50 text-blue-900 px-3 py-1 rounded-full border border-blue-200">-</span>
+                        <button type="button" onclick="exportDashboardExcel()" class="text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span>Download .xlsx</span>
+                        </button>
+                    </div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -476,16 +486,20 @@
         <!-- SECTION 5: ADMIN PANEL (KHUSUS ROLE ADMIN)                 -->
         <!-- ========================================================== -->
         <section id="view-admin" class="hidden space-y-6">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex items-center justify-between">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="bg-amber-100 text-amber-700 p-3 rounded-xl">
                         <i class="fa-solid fa-user-shield text-xl"></i>
                     </div>
                     <div>
                         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Admin Control Panel</h2>
-                        <p class="text-xs text-slate-500">Kelola Master User, Master Tipe Box, Begin Stock, dan Nomor WhatsApp Report</p>
+                        <p class="text-xs text-slate-500">Kelola Master User, Master Tipe Box, Begin Stock, dan Export Laporan Lengkap</p>
                     </div>
                 </div>
+                <button type="button" onclick="exportDashboardExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-file-excel text-base"></i>
+                    <span>Export Data IN / OUT & Rekap (.xlsx)</span>
+                </button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -847,6 +861,8 @@
             waRecipients: JSON.parse(localStorage.getItem('kbi_wa_recipients') || '[{"label":"Default Group / PIC","phone":"6281234567890"}]'),
             session: JSON.parse(localStorage.getItem('kbi_box_session') || 'null'),
             reportData: null,
+            rawTransactions: [],
+            rawDisposals: [],
             planItems: [],
             disposalFiles: [],
             activeQRTarget: 'in',
@@ -857,7 +873,6 @@
         let mainChartInstance = null;
         let deferredInstallPrompt = null;
 
-        const MONTHS_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
         const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
         function getTodayWIBISO() {
@@ -911,14 +926,10 @@
 
         function initDefaultDates() {
             const today = getTodayWIBISO();
-            const loginTgl = document.getElementById('login-tanggal');
-            const adminTgl = document.getElementById('admin-login-tanggal');
-            const planTgl = document.getElementById('plan-manual-date');
-            const beginTgl = document.getElementById('admin-begin-date');
-            if (loginTgl) loginTgl.value = today;
-            if (adminTgl) adminTgl.value = today;
-            if (planTgl) planTgl.value = today;
-            if (beginTgl) beginTgl.value = today;
+            ['login-tanggal', 'admin-login-tanggal', 'plan-manual-date', 'admin-begin-date'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = today;
+            });
         }
 
         // =========================================================================
@@ -1304,7 +1315,7 @@
         }
 
         // =========================================================================
-        // 7. DASHBOARD REPORT, 4 INTERACTIVE CARDS & CHART PER TYPE BOX
+        // 7. DASHBOARD REPORT, 4 INTERACTIVE CARDS, CHART & EXPORT EXCEL
         // =========================================================================
         function getReportPeriodLabel() {
             const startVal = document.getElementById('report-start-date')?.value || getTodayWIBISO();
@@ -1357,6 +1368,8 @@
 
             if (res.status === 'success') {
                 appState.reportData = res.data;
+                appState.rawTransactions = Array.isArray(res.rawTransactions) ? res.rawTransactions : [];
+                appState.rawDisposals = Array.isArray(res.rawDisposals) ? res.rawDisposals : [];
                 if (Array.isArray(res.planItems)) {
                     appState.planItems = res.planItems;
                 }
@@ -1370,6 +1383,105 @@
             } else {
                 showToast('error', res.message || 'Gagal memuat data laporan.');
             }
+        }
+
+        function exportDashboardExcel() {
+            if (!appState.reportData) {
+                showToast('error', 'Data laporan belum dimuat.');
+                return;
+            }
+
+            const startDate = document.getElementById('report-start-date')?.value || getTodayWIBISO();
+            const endDate = document.getElementById('report-end-date')?.value || startDate;
+            const selectedBoxType = document.getElementById('report-boxtype')?.value || 'all';
+
+            const wb = XLSX.utils.book_new();
+
+            // 1. Sheet Rekap Stok per Tipe Box
+            const summaryMap = {};
+            const allKnownBoxes = new Set([
+                ...appState.boxTypes,
+                ...Object.keys(appState.reportData.beginStockByBox || {}),
+                ...Object.keys(appState.reportData.currentStockByBox || {})
+            ]);
+
+            allKnownBoxes.forEach(b => {
+                if (selectedBoxType !== 'all' && b !== selectedBoxType) return;
+                const beg = (appState.reportData.beginStockByBox && appState.reportData.beginStockByBox[b]) || 0;
+                summaryMap[b] = { begin: beg, in: 0, out: 0, disposal: 0 };
+            });
+
+            Object.values(appState.reportData.daily || {}).forEach(dayData => {
+                Object.entries(dayData).forEach(([boxType, stats]) => {
+                    if (selectedBoxType !== 'all' && boxType !== selectedBoxType) return;
+                    if (!summaryMap[boxType]) {
+                        const beg = (appState.reportData.beginStockByBox && appState.reportData.beginStockByBox[boxType]) || 0;
+                        summaryMap[boxType] = { begin: beg, in: 0, out: 0, disposal: 0 };
+                    }
+                    summaryMap[boxType].in += stats.in || 0;
+                    summaryMap[boxType].out += stats.out || 0;
+                    summaryMap[boxType].disposal += stats.disposal || 0;
+                });
+            });
+
+            const rekapRows = Object.keys(summaryMap).sort().map((box, idx) => {
+                const s = summaryMap[box];
+                const curr = (appState.reportData.currentStockByBox && appState.reportData.currentStockByBox[box] !== undefined)
+                    ? appState.reportData.currentStockByBox[box]
+                    : (s.begin + s.in - s.out - s.disposal);
+                return {
+                    'No': idx + 1,
+                    'Periode': getReportPeriodLabel(),
+                    'Tipe Box': box,
+                    'Begin Stock': s.begin,
+                    'Stock IN': s.in,
+                    'Stock OUT': s.out,
+                    'Disposal (NG)': s.disposal,
+                    'Current Stock': curr
+                };
+            });
+
+            const wsRekap = XLSX.utils.json_to_sheet(rekapRows.length ? rekapRows : [{ 'Info': 'Tidak ada data pada filter terpilih' }]);
+            XLSX.utils.book_append_sheet(wb, wsRekap, 'Rekap_Stok_Box');
+
+            // 2. Sheet Detail Transaksi Stock IN & Stock OUT
+            const filteredTx = (appState.rawTransactions || []).filter(tx =>
+                selectedBoxType === 'all' || tx.tipeBox === selectedBoxType
+            );
+            const txRows = filteredTx.map((tx, idx) => ({
+                'No': idx + 1,
+                'Waktu Input': tx.timestamp || '-',
+                'Tanggal Transaksi': tx.tanggal || '-',
+                'Shift': tx.shift || '-',
+                'User / Operator': tx.user || '-',
+                'Tipe Box': tx.tipeBox || '-',
+                'Qty (Pcs)': tx.qty || 0,
+                'Aktivitas': tx.aktivitas || '-'
+            }));
+            const wsTx = XLSX.utils.json_to_sheet(txRows.length ? txRows : [{ 'Info': 'Tidak ada transaksi IN/OUT pada periode & filter ini' }]);
+            XLSX.utils.book_append_sheet(wb, wsTx, 'Detail_Stock_IN_OUT');
+
+            // 3. Sheet Detail Disposal (NG)
+            const filteredDisp = (appState.rawDisposals || []).filter(d =>
+                selectedBoxType === 'all' || d.tipeBox === selectedBoxType
+            );
+            const dispRows = filteredDisp.map((d, idx) => ({
+                'No': idx + 1,
+                'Tanggal Lapor': d.tanggal || '-',
+                'User / Pelapor': d.user || '-',
+                'Shift': d.shift || '-',
+                'Tipe Box': d.tipeBox || '-',
+                'Qty Disposal (Pcs)': d.qty || 0,
+                'Keterangan / Remark': d.remark || '-',
+                'Link Foto Bukti': d.fotoUrl || '-'
+            }));
+            const wsDisp = XLSX.utils.json_to_sheet(dispRows.length ? dispRows : [{ 'Info': 'Tidak ada data Disposal pada periode & filter ini' }]);
+            XLSX.utils.book_append_sheet(wb, wsDisp, 'Detail_Disposal_NG');
+
+            const boxTag = selectedBoxType === 'all' ? 'ALL' : selectedBoxType;
+            const filename = `Report_Box_FG_KBI_${startDate}_sd_${endDate}_${boxTag}.xlsx`;
+            XLSX.writeFile(wb, filename);
+            showToast('success', `File Excel "${filename}" berhasil diunduh!`);
         }
 
         function updateReportViews() {
@@ -1654,6 +1766,7 @@
 
         function renderBoxSummaryTable() {
             const tbody = document.getElementById('box-summary-tbody');
+            const selectedBoxType = document.getElementById('report-boxtype')?.value || 'all';
             const summaryMap = {};
             const allKnownBoxes = new Set([
                 ...appState.boxTypes,
@@ -1662,12 +1775,14 @@
             ]);
 
             allKnownBoxes.forEach(b => {
+                if (selectedBoxType !== 'all' && b !== selectedBoxType) return;
                 const beg = (appState.reportData.beginStockByBox && appState.reportData.beginStockByBox[b]) || 0;
                 summaryMap[b] = { begin: beg, in: 0, out: 0, disposal: 0 };
             });
 
             Object.values(appState.reportData.daily || {}).forEach(dayData => {
                 Object.entries(dayData).forEach(([boxType, stats]) => {
+                    if (selectedBoxType !== 'all' && boxType !== selectedBoxType) return;
                     if (!summaryMap[boxType]) {
                         const beg = (appState.reportData.beginStockByBox && appState.reportData.beginStockByBox[boxType]) || 0;
                         summaryMap[boxType] = { begin: beg, in: 0, out: 0, disposal: 0 };
@@ -1712,7 +1827,6 @@
         // =========================================================================
         function normalizeBoxCode(raw) {
             let val = String(raw || '').trim().toUpperCase().replace(/\s+/g, ' ');
-            // Ubah "FG 86" -> "FG-86" agar cocok dengan MasterBox, biarkan "FG 58 BLUE" / "RAK" tetap rapi
             val = val.replace(/^FG\s+(\d+)$/, 'FG-$1');
             return val;
         }
@@ -1735,7 +1849,6 @@
                     let parsed = [];
                     let detectedHeaders = [];
 
-                    // Prioritaskan sheet "WO Fin" jika ada
                     const orderedSheets = [...workbook.SheetNames].sort((a, b) => {
                         if (a.toLowerCase().includes('wo fin')) return -1;
                         if (b.toLowerCase().includes('wo fin')) return 1;
@@ -1747,7 +1860,6 @@
                         const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
                         if (!matrix || matrix.length < 2) continue;
 
-                        // Cari baris header (hingga baris ke-25 karena kop surat PT. KBI ada di baris 1-10)
                         let headerRowIdx = -1;
                         let colIdx = { date: -1, line: -1, partNo: -1, qtyPlan: -1, kanban: -1, box: -1, qtyPerBox: -1 };
 
@@ -1801,7 +1913,6 @@
                             const kanbanVal = colIdx.kanban !== -1 ? parseNum(row[colIdx.kanban]) : 0;
                             const qtyPerBoxVal = colIdx.qtyPerBox !== -1 ? parseNum(row[colIdx.qtyPerBox]) : 0;
 
-                            // Kebutuhan Box: utamakan kolom Kanban (G), atau hitung Quantity / QTY/BOX
                             let kebutuhanBox = Math.ceil(kanbanVal);
                             if (kebutuhanBox <= 0 && qtyPlan > 0 && qtyPerBoxVal > 0) {
                                 kebutuhanBox = Math.ceil(qtyPlan / qtyPerBoxVal);
@@ -1990,6 +2101,42 @@
                     overallBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-600 text-white';
                 }
             }
+        }
+
+        function sendPlanAlertWhatsApp() {
+            if (!appState.planItems || appState.planItems.length === 0) {
+                showToast('error', 'Belum ada data Plan untuk dibagikan.');
+                return;
+            }
+            const currentMap = getCurrentStockMap();
+            const needByBox = {};
+            const linesByBox = {};
+            appState.planItems.forEach(it => {
+                needByBox[it.tipeBox] = (needByBox[it.tipeBox] || 0) + (parseInt(it.kebutuhanBox, 10) || 0);
+                if (!linesByBox[it.tipeBox]) linesByBox[it.tipeBox] = new Set();
+                if (it.lineMesin && it.lineMesin !== '-') linesByBox[it.tipeBox].add(it.lineMesin);
+            });
+
+            const lines = Object.keys(needByBox).sort().map(box => {
+                const curr = currentMap[box] || 0;
+                const need = needByBox[box] || 0;
+                const gap = curr - need;
+                const ln = Array.from(linesByBox[box] || []).join(', ') || '-';
+                const status = gap < 0 ? `MINUS ${Math.abs(gap)} [waiting return customer]` : `OK (+${gap})`;
+                return `• *${box}* (${ln}): Stok ${curr} vs Plan ${need} → *${status}*`;
+            });
+
+            const msg = [
+                `*STATUS KETERSEDIAAN BOX VS PLAN FINISHING*`,
+                `*PT. Kyoraku Blowmolding Indonesia*`,
+                `Tanggal : *${formatDateDDMMMYYYY(getTodayWIBISO())}*`,
+                `------------------------------------`,
+                ...lines,
+                `------------------------------------`,
+                `_Dikirim dari Sistem Control Box FG KBI_`
+            ].join('\n');
+
+            openWhatsAppModal(msg);
         }
 
         // =========================================================================
@@ -2513,6 +2660,28 @@
                 showToast('success', `Tipe Box "${boxType}" berhasil ditambahkan.`);
             } else {
                 showToast('error', res.message || 'Gagal menambah tipe box.');
+            }
+        }
+
+        async function handleSetBeginStock(e) {
+            e.preventDefault();
+            const boxType = document.getElementById('admin-begin-box').value;
+            const qty = parseInt(document.getElementById('admin-begin-qty').value, 10);
+            const tanggal = document.getElementById('admin-begin-date').value;
+            if (!boxType || isNaN(qty)) return;
+
+            const res = await callBackendAPI('setBeginStock', {
+                boxType,
+                qty,
+                tanggal,
+                user: appState.session ? appState.session.user : 'Admin'
+            });
+            if (res.status === 'success') {
+                document.getElementById('admin-begin-qty').value = '';
+                fetchAndDisplayReport();
+                showToast('success', res.message);
+            } else {
+                showToast('error', res.message || 'Gagal menyimpan Begin Stock.');
             }
         }
 
