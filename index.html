@@ -367,6 +367,34 @@
                     <button type="button" id="btn-reset-plan" onclick="clearPlanItems()" class="hidden text-xs text-red-600 hover:underline font-semibold">Reset Data Plan</button>
                 </div>
             </div>
+
+            <!-- 2. Detail Daftar Item Plan Finishing (CRUD Khusus Admin / Read-Only User) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">2. Detail Data Plan Finishing (Upload Excel / Input Manual)</h3>
+                        <p class="text-[11px] text-slate-500">Daftar rincian jadwal produksi per Line & Type Box</p>
+                    </div>
+                    <span id="plan-item-count-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-900 border border-blue-200">0 Item</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[680px]">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase border-b border-slate-200">
+                                <th class="py-2.5 px-3 font-bold">No</th>
+                                <th class="py-2.5 px-3 font-bold">Tanggal Plan</th>
+                                <th class="py-2.5 px-3 font-bold">Line / Mesin</th>
+                                <th class="py-2.5 px-3 font-bold">WO Product / Part</th>
+                                <th class="py-2.5 px-3 font-bold">Type Box</th>
+                                <th class="py-2.5 px-3 font-bold text-right">Qty Plan</th>
+                                <th class="py-2.5 px-3 font-bold text-right text-purple-800">Kebutuhan Box</th>
+                                <th class="py-2.5 px-3 font-bold text-center admin-plan-col hidden">Aksi CRUD</th>
+                            </tr>
+                        </thead>
+                        <tbody id="plan-crud-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                    </table>
+                </div>
+            </div>
         </section>
 
         <!-- ========================================================== -->
@@ -603,6 +631,65 @@
                         </div>
                     </form>
                     <ul id="admin-wa-list" class="divide-y divide-slate-100 max-h-48 overflow-y-auto text-xs"></ul>
+                </div>
+            </div>
+
+            <!-- Manajemen Plan Produksi (Plan Finishing CRUD di Admin Panel) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-purple-100 text-purple-900 text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full">Plan Prod CRUD</span>
+                            <span id="admin-plan-count-badge" class="text-[11px] font-bold text-slate-500">0 Baris Plan</span>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">Manajemen Data Plan Finishing (Hasil Upload Excel / Manual)</h3>
+                        <p class="text-xs text-slate-500">Lihat, tambah, edit, hapus, atau sinkronkan tabel Plan Finishing ke Google Sheets.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="cursor-pointer flex items-center gap-1.5 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl shadow-sm transition">
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span>Upload Excel Plan</span>
+                            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handlePlanFileUpload(event)">
+                        </label>
+                        <button type="button" onclick="openEditPlanModal(-1)" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl shadow-sm transition">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Tambah Baris</span>
+                        </button>
+                        <button type="button" onclick="savePlanToCloud()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl shadow-sm transition">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>Simpan ke Sheets</span>
+                        </button>
+                        <button type="button" onclick="clearPlanItems()" class="flex items-center gap-1.5 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 font-semibold text-xs px-3 py-2.5 rounded-xl transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Hapus Semua</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+                    <div class="relative flex-1 max-w-sm">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="admin-plan-search" oninput="renderPlanComparison()" placeholder="Cari Line, Part / WO, atau Type Box..." class="w-full rounded-xl border border-slate-300 bg-white pl-8 pr-3 py-2 text-xs focus:border-blue-900 focus:outline-none">
+                    </div>
+                    <p class="text-[11px] text-slate-500">Klik tombol <strong class="text-blue-900">Simpan ke Sheets</strong> setelah mengedit/menghapus agar tersimpan permanen di database.</p>
+                </div>
+
+                <div class="overflow-x-auto max-h-[420px]">
+                    <table class="w-full text-left border-collapse min-w-[720px]">
+                        <thead class="sticky top-0 z-10">
+                            <tr class="bg-slate-100 text-slate-700 text-[11px] uppercase border-b border-slate-200">
+                                <th class="py-3 px-3 font-bold">No</th>
+                                <th class="py-3 px-3 font-bold">Tanggal Plan</th>
+                                <th class="py-3 px-3 font-bold">Line / Mesin</th>
+                                <th class="py-3 px-3 font-bold">WO Product / Part</th>
+                                <th class="py-3 px-3 font-bold">Type Box</th>
+                                <th class="py-3 px-3 font-bold text-right">Qty Plan</th>
+                                <th class="py-3 px-3 font-bold text-right text-purple-800">Kebutuhan Box</th>
+                                <th class="py-3 px-3 font-bold text-center">Aksi CRUD</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-plan-crud-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                    </table>
                 </div>
             </div>
         </section>
@@ -873,6 +960,61 @@
         </div>
     </div>
 
+    <!-- ====================================================================== -->
+    <!-- MODAL 6: TAMBAH / EDIT ITEM PLAN FINISHING (ADMIN CRUD)                -->
+    <!-- ====================================================================== -->
+    <div id="editPlanModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div class="bg-blue-900 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-pen-to-square text-lg"></i>
+                    <div>
+                        <h3 id="edit-plan-modal-title" class="font-bold text-base leading-tight">Edit Item Plan Finishing</h3>
+                        <p class="text-[11px] text-blue-200">Perbarui rincian jadwal produksi & kebutuhan box</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('editPlanModal')" class="text-blue-200 hover:text-white p-1.5 rounded-lg transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="saveEditedPlanRow(event)" class="p-5 space-y-3.5">
+                <input type="hidden" id="edit-plan-index" value="-1">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Plan *</label>
+                        <input type="date" id="edit-plan-date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-900 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Line / Mesin *</label>
+                        <input type="text" id="edit-plan-line" placeholder="Line 09" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-900 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">WO Product / Part No</label>
+                    <input type="text" id="edit-plan-part" placeholder="53097-F1020" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-900 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Type Box *</label>
+                        <select id="edit-plan-box" required class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-bold uppercase focus:border-blue-900 focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Qty Plan</label>
+                        <input type="number" id="edit-plan-qtyplan" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-900 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kebutuhan Box *</label>
+                        <input type="number" id="edit-plan-boxqty" min="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold focus:border-blue-900 focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeModal('editPlanModal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs py-2.5 rounded-xl transition">Batal</button>
+                    <button type="submit" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs py-2.5 rounded-xl shadow-sm transition">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ==================== TOAST NOTIFICATION ==================== -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
 
@@ -1043,16 +1185,11 @@
             const planBoxSelect = document.getElementById('plan-manual-box');
             if (planBoxSelect) planBoxSelect.innerHTML = optionsHtml;
 
+            const editPlanBoxSelect = document.getElementById('edit-plan-box');
+            if (editPlanBoxSelect) editPlanBoxSelect.innerHTML = optionsHtml;
+
             const adminBeginSelect = document.getElementById('admin-begin-box');
             if (adminBeginSelect) adminBeginSelect.innerHTML = optionsHtml;
-
-            const reportFilter = document.getElementById('report-boxtype');
-            if (reportFilter) {
-                const prevFilter = reportFilter.value || 'all';
-                reportFilter.innerHTML = '<option value="all">Semua Tipe Box</option>';
-                appState.boxTypes.forEach(b => reportFilter.add(new Option(b, b)));
-                if (appState.boxTypes.includes(prevFilter)) reportFilter.value = prevFilter;
-            }
 
             document.querySelectorAll('.box-searchable-wrapper').forEach(wrapper => {
                 const inputEl = wrapper.querySelector('.box-search-input');
@@ -1179,7 +1316,7 @@
                 activeBtn.classList.remove('text-slate-300');
             }
 
-            if (tabName === 'plan-check') renderPlanComparison();
+            if (tabName === 'plan-check' || tabName === 'admin') renderPlanComparison();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -2094,7 +2231,19 @@
             const overallBadge = document.getElementById('plan-overall-badge');
             const dashTbody = document.getElementById('dashboard-plan-tbody');
             const dashBadge = document.getElementById('dashboard-plan-badge');
+            const crudTbody = document.getElementById('plan-crud-tbody');
+            const adminCrudTbody = document.getElementById('admin-plan-crud-tbody');
+            const countBadge = document.getElementById('plan-item-count-badge');
+            const adminCountBadge = document.getElementById('admin-plan-count-badge');
             const selectedBoxType = document.getElementById('report-boxtype')?.value || 'all';
+            const isAdmin = appState.session && appState.session.role === 'admin';
+
+            document.querySelectorAll('.admin-plan-col').forEach(el => {
+                el.classList.toggle('hidden', !isAdmin);
+            });
+
+            if (countBadge) countBadge.textContent = `${(appState.planItems || []).length} Item`;
+            if (adminCountBadge) adminCountBadge.textContent = `${(appState.planItems || []).length} Baris Plan`;
 
             if (!appState.planItems || appState.planItems.length === 0) {
                 if (overallBadge) {
@@ -2105,9 +2254,12 @@
                     dashBadge.textContent = 'Belum Ada Data Plan';
                     dashBadge.className = 'text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1 rounded-full bg-slate-100 text-slate-700';
                 }
-                const emptyMsg = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs sm:text-sm">Belum ada data Plan Finishing. Admin dapat mengupload file <strong>Plan Finishing.xlsx</strong> pada menu <strong>Plan vs Stok</strong>.</td></tr>`;
+                const emptyMsg = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs sm:text-sm">Belum ada data Plan Finishing. Admin dapat mengupload file <strong>Plan Finishing.xlsx</strong> pada menu <strong>Plan vs Stok</strong> atau <strong>Admin Panel</strong>.</td></tr>`;
+                const emptyCrudMsg = `<tr><td colspan="8" class="py-6 text-center text-slate-400 text-xs">Belum ada baris Plan Finishing yang diupload atau diinput.</td></tr>`;
                 if (availTbody) availTbody.innerHTML = emptyMsg;
                 if (dashTbody) dashTbody.innerHTML = emptyMsg;
+                if (crudTbody) crudTbody.innerHTML = emptyCrudMsg;
+                if (adminCrudTbody) adminCrudTbody.innerHTML = emptyCrudMsg;
                 return;
             }
 
@@ -2182,6 +2334,121 @@
                     dashBadge.className = 'text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3 py-1 rounded-full bg-emerald-600 text-white';
                 }
             }
+
+            // Render Tabel CRUD Plan Finishing (di Plan vs Stok & Admin Panel)
+            const searchQuery = String(document.getElementById('admin-plan-search')?.value || '').trim().toLowerCase();
+            const renderCrudRows = (applySearch, forceAdminCols) => {
+                const filteredWithIdx = appState.planItems
+                    .map((it, idx) => ({ it, idx }))
+                    .filter(({ it }) => {
+                        if (!applySearch || !searchQuery) return true;
+                        return `${it.tanggalPlan} ${it.lineMesin} ${it.partNo} ${it.tipeBox}`.toLowerCase().includes(searchQuery);
+                    });
+
+                if (filteredWithIdx.length === 0) {
+                    return `<tr><td colspan="8" class="py-6 text-center text-slate-400 text-xs">Tidak ada data plan yang cocok dengan pencarian.</td></tr>`;
+                }
+
+                return filteredWithIdx.map(({ it, idx }, rowNum) => `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-2.5 px-3 text-slate-500 font-medium">${rowNum + 1}</td>
+                        <td class="py-2.5 px-3 font-medium text-slate-700 whitespace-nowrap">${formatDateDDMMMYYYY(it.tanggalPlan)}</td>
+                        <td class="py-2.5 px-3 font-semibold text-slate-800">${it.lineMesin || '-'}</td>
+                        <td class="py-2.5 px-3 text-slate-600 max-w-[220px] truncate" title="${it.partNo || '-'}">${it.partNo || '-'}</td>
+                        <td class="py-2.5 px-3 font-bold text-blue-900 whitespace-nowrap">${it.tipeBox}</td>
+                        <td class="py-2.5 px-3 text-right text-slate-700">${(parseInt(it.qtyPlan, 10) || 0).toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-3 text-right font-extrabold text-purple-800">${(parseInt(it.kebutuhanBox, 10) || 0).toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-3 text-center whitespace-nowrap ${(forceAdminCols || isAdmin) ? '' : 'hidden'}">
+                            <button type="button" onclick="openEditPlanModal(${idx})" class="text-blue-700 hover:bg-blue-50 p-1.5 rounded-lg transition mr-1" title="Edit Baris">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button type="button" onclick="deleteSinglePlanRow(${idx})" class="text-red-600 hover:bg-red-50 p-1.5 rounded-lg transition" title="Hapus Baris">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            };
+
+            if (crudTbody) crudTbody.innerHTML = renderCrudRows(false, false);
+            if (adminCrudTbody) adminCrudTbody.innerHTML = renderCrudRows(true, true);
+        }
+
+        function openEditPlanModal(index) {
+            if (!appState.session || appState.session.role !== 'admin') {
+                showToast('error', 'Hanya Admin yang dapat mengubah data Plan.');
+                return;
+            }
+            populateBoxDropdowns();
+            document.getElementById('edit-plan-index').value = index;
+            const titleEl = document.getElementById('edit-plan-modal-title');
+
+            if (index >= 0 && appState.planItems[index]) {
+                const item = appState.planItems[index];
+                titleEl.textContent = `Edit Baris Plan #${index + 1}`;
+                document.getElementById('edit-plan-date').value = item.tanggalPlan || getTodayWIBISO();
+                document.getElementById('edit-plan-line').value = item.lineMesin || '';
+                document.getElementById('edit-plan-part').value = item.partNo || '';
+                if (!appState.boxTypes.includes(item.tipeBox)) {
+                    appState.boxTypes.push(item.tipeBox);
+                    populateBoxDropdowns();
+                }
+                document.getElementById('edit-plan-box').value = item.tipeBox;
+                document.getElementById('edit-plan-qtyplan').value = item.qtyPlan || 0;
+                document.getElementById('edit-plan-boxqty').value = item.kebutuhanBox || 1;
+            } else {
+                titleEl.textContent = 'Tambah Baris Plan Finishing';
+                document.getElementById('edit-plan-date').value = getTodayWIBISO();
+                document.getElementById('edit-plan-line').value = '';
+                document.getElementById('edit-plan-part').value = '';
+                document.getElementById('edit-plan-box').value = '';
+                document.getElementById('edit-plan-qtyplan').value = 0;
+                document.getElementById('edit-plan-boxqty').value = '';
+            }
+            openModal('editPlanModal');
+        }
+
+        function saveEditedPlanRow(e) {
+            e.preventDefault();
+            if (!appState.session || appState.session.role !== 'admin') return;
+
+            const idx = parseInt(document.getElementById('edit-plan-index').value, 10);
+            const updatedItem = {
+                tanggalPlan: document.getElementById('edit-plan-date').value,
+                lineMesin: document.getElementById('edit-plan-line').value.trim() || '-',
+                partNo: document.getElementById('edit-plan-part').value.trim() || '-',
+                partName: document.getElementById('edit-plan-part').value.trim() || '-',
+                tipeBox: document.getElementById('edit-plan-box').value,
+                qtyPlan: parseInt(document.getElementById('edit-plan-qtyplan').value, 10) || 0,
+                kebutuhanBox: parseInt(document.getElementById('edit-plan-boxqty').value, 10) || 0
+            };
+
+            if (!updatedItem.tipeBox || updatedItem.kebutuhanBox <= 0) {
+                showToast('error', 'Type Box dan Kebutuhan Box wajib diisi.');
+                return;
+            }
+
+            if (idx >= 0 && appState.planItems[idx]) {
+                appState.planItems[idx] = updatedItem;
+                showToast('success', `Baris Plan #${idx + 1} berhasil diperbarui. Klik "Simpan ke Sheets" untuk menyimpan permanen.`);
+            } else {
+                appState.planItems.push(updatedItem);
+                showToast('success', 'Baris Plan baru berhasil ditambahkan.');
+            }
+
+            document.getElementById('btn-save-plan-cloud')?.classList.remove('hidden');
+            closeModal('editPlanModal');
+            renderPlanComparison();
+            updateReportViews();
+        }
+
+        function deleteSinglePlanRow(index) {
+            if (!appState.session || appState.session.role !== 'admin') return;
+            const removed = appState.planItems.splice(index, 1)[0];
+            document.getElementById('btn-save-plan-cloud')?.classList.remove('hidden');
+            renderPlanComparison();
+            updateReportViews();
+            showToast('info', `Item ${removed?.tipeBox || ''} (${removed?.lineMesin || ''}) dihapus. Klik "Simpan ke Sheets" untuk menyimpan perubahan.`);
         }
 
         function sendPlanAlertWhatsApp() {
