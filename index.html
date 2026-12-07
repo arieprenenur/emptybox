@@ -246,7 +246,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <label class="cursor-pointer flex items-center justify-center gap-2 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+                    <label id="btn-upload-plan-wrapper" class="hidden cursor-pointer flex items-center justify-center gap-2 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
                         <i class="fa-solid fa-file-excel text-base"></i>
                         <span>Upload Plan Finishing (.xlsx / .csv)</span>
                         <input type="file" id="plan-excel-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handlePlanFileUpload(event)">
@@ -262,11 +262,11 @@
                 </div>
             </div>
 
-            <!-- Form Tambah Item Plan Cepat -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+            <!-- Form Tambah Item Plan Cepat (Khusus Admin) -->
+            <div id="plan-manual-admin-card" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                    <p class="text-xs font-bold text-slate-700"><i class="fa-solid fa-plus-circle text-blue-900 mr-1.5"></i>Tambah Item Plan Manual / Simulasi Kebutuhan Box</p>
-                    <span class="text-[11px] text-slate-400">Kolom Excel: Tanggal, Line/Mesin, Part No, Part Name, Tipe Box, Qty Plan, Kebutuhan Box</span>
+                    <p class="text-xs font-bold text-slate-700"><i class="fa-solid fa-plus-circle text-blue-900 mr-1.5"></i>Tambah Item Plan Manual / Simulasi Kebutuhan Box (Admin)</p>
+                    <span class="text-[11px] text-slate-400">Format Sheet WO Fin: Work Center (Line), Plan ProdDate, WO Product, Quantity, Kanban, Type BOX, QTY/BOX</span>
                 </div>
                 <form onsubmit="handleAddSinglePlanRow(event)" class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 items-end">
                     <div>
@@ -319,8 +319,8 @@
                     </table>
                 </div>
                 <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-                    <span class="text-[11px] text-slate-500">Data diambil dari upload harian Plan Finishing (Kolom C & Detail Line)</span>
-                    <button type="button" onclick="clearPlanItems()" class="text-xs text-red-600 hover:underline font-semibold">Reset Data Plan</button>
+                    <span class="text-[11px] text-slate-500">Data diambil dari upload harian Plan Finishing (Sheet WO Fin • Kolom Kanban / Kebutuhan Box & Work Center)</span>
+                    <button type="button" id="btn-reset-plan" onclick="clearPlanItems()" class="hidden text-xs text-red-600 hover:underline font-semibold">Reset Data Plan</button>
                 </div>
             </div>
         </section>
@@ -1242,6 +1242,10 @@
             const userPill = document.getElementById('active-user-pill');
             const navAdmin = document.getElementById('nav-admin-btn');
             const lockIcons = document.querySelectorAll('.auth-lock-icon');
+            const uploadPlanWrap = document.getElementById('btn-upload-plan-wrapper');
+            const manualPlanCard = document.getElementById('plan-manual-admin-card');
+            const resetPlanBtn = document.getElementById('btn-reset-plan');
+            const savePlanBtn = document.getElementById('btn-save-plan-cloud');
 
             if (appState.session) {
                 btnLogin.classList.add('hidden');
@@ -1257,11 +1261,18 @@
                     badgeRole.className = 'text-[10px] font-bold uppercase px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
                     navAdmin.classList.remove('hidden');
                     navAdmin.classList.add('flex');
+                    uploadPlanWrap?.classList.remove('hidden');
+                    manualPlanCard?.classList.remove('hidden');
+                    resetPlanBtn?.classList.remove('hidden');
                 } else {
                     badgeRole.textContent = 'USER';
                     badgeRole.className = 'text-[10px] font-bold uppercase px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-300';
                     navAdmin.classList.add('hidden');
                     navAdmin.classList.remove('flex');
+                    uploadPlanWrap?.classList.add('hidden');
+                    manualPlanCard?.classList.add('hidden');
+                    resetPlanBtn?.classList.add('hidden');
+                    savePlanBtn?.classList.add('hidden');
                 }
 
                 lockIcons.forEach(ic => ic.classList.add('hidden'));
@@ -1284,6 +1295,10 @@
                 userPill.classList.remove('flex');
                 navAdmin.classList.add('hidden');
                 navAdmin.classList.remove('flex');
+                uploadPlanWrap?.classList.add('hidden');
+                manualPlanCard?.classList.add('hidden');
+                resetPlanBtn?.classList.add('hidden');
+                savePlanBtn?.classList.add('hidden');
                 lockIcons.forEach(ic => ic.classList.remove('hidden'));
             }
         }
@@ -1695,7 +1710,20 @@
         // =========================================================================
         // 8B. ANALISIS PLAN PRODUKSI (PLAN FINISHING) VS CURRENT STOCK
         // =========================================================================
+        function normalizeBoxCode(raw) {
+            let val = String(raw || '').trim().toUpperCase().replace(/\s+/g, ' ');
+            // Ubah "FG 86" -> "FG-86" agar cocok dengan MasterBox, biarkan "FG 58 BLUE" / "RAK" tetap rapi
+            val = val.replace(/^FG\s+(\d+)$/, 'FG-$1');
+            return val;
+        }
+
         function handlePlanFileUpload(event) {
+            if (!appState.session || appState.session.role !== 'admin') {
+                showToast('error', 'Hanya Admin yang memiliki akses untuk mengupload file Plan Finishing.');
+                event.target.value = '';
+                return;
+            }
+
             const file = event.target.files[0];
             if (!file) return;
 
@@ -1707,60 +1735,55 @@
                     let parsed = [];
                     let detectedHeaders = [];
 
-                    for (const sheetName of workbook.SheetNames) {
+                    // Prioritaskan sheet "WO Fin" jika ada
+                    const orderedSheets = [...workbook.SheetNames].sort((a, b) => {
+                        if (a.toLowerCase().includes('wo fin')) return -1;
+                        if (b.toLowerCase().includes('wo fin')) return 1;
+                        return 0;
+                    });
+
+                    for (const sheetName of orderedSheets) {
                         const sheet = workbook.Sheets[sheetName];
                         const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
                         if (!matrix || matrix.length < 2) continue;
 
-                        // Cari baris header (baris pertama dalam 10 baris awal yang punya minimal 3 kolom terisi)
+                        // Cari baris header (hingga baris ke-25 karena kop surat PT. KBI ada di baris 1-10)
                         let headerRowIdx = -1;
-                        let colIdx = { date: -1, line: -1, partNo: -1, partName: -1, box: -1, qtyPlan: -1, boxNeed: -1 };
+                        let colIdx = { date: -1, line: -1, partNo: -1, qtyPlan: -1, kanban: -1, box: -1, qtyPerBox: -1 };
 
-                        for (let r = 0; r < Math.min(matrix.length, 10); r++) {
+                        for (let r = 0; r < Math.min(matrix.length, 25); r++) {
                             const rowCells = matrix[r].map(c => String(c || '').trim());
                             const normCells = rowCells.map(c => c.toLowerCase().replace(/[^a-z0-9]/g, ''));
 
-                            const bIdx = normCells.findIndex(k => ['tipebox', 'typebox', 'box', 'jenisbox', 'kodebox', 'packaging', 'polybox', 'container', 'boxtype'].some(p => k === p || k.includes('box')));
-                            const qIdx = normCells.findIndex(k => ['kebutuhanbox', 'boxqty', 'qtybox', 'needbox', 'totalbox', 'kebutuhan', 'qty', 'plan', 'jumlah', 'target', 'order', 'pcs'].some(p => k === p || k.includes(p)));
-
-                            if (bIdx !== -1 || rowCells.filter(Boolean).length >= 3) {
+                            const bIdx = normCells.findIndex(k => ['typebox', 'tipebox', 'boxtype', 'jenisbox', 'kodebox'].includes(k));
+                            if (bIdx !== -1) {
                                 headerRowIdx = r;
                                 detectedHeaders = rowCells.filter(Boolean);
-                                colIdx.date = normCells.findIndex(k => ['tanggal', 'date', 'tgl', 'schedule', 'hari'].some(p => k.includes(p)));
-                                colIdx.line = normCells.findIndex(k => ['line', 'mesin', 'machine', 'mc', 'proses', 'area'].some(p => k.includes(p)));
-                                colIdx.partNo = normCells.findIndex(k => ['partno', 'kodepart', 'itemcode', 'model', 'part'].some(p => k.includes(p)));
-                                colIdx.partName = normCells.findIndex(k => ['partname', 'namapart', 'desc', 'produk', 'itemname'].some(p => k.includes(p)));
+                                colIdx.line = normCells.findIndex(k => k.includes('workcenter') || k.includes('line') || k.includes('mesin'));
+                                colIdx.date = normCells.findIndex(k => k.includes('planprod') || k.includes('tanggal') || k.includes('date'));
+                                colIdx.partNo = normCells.findIndex(k => k.includes('woproduct') || k.includes('part') || k.includes('product'));
+                                colIdx.qtyPlan = normCells.findIndex(k => k === 'quantity' || k.includes('qtyplan'));
+                                colIdx.kanban = normCells.findIndex(k => k.startsWith('kanb') || k.includes('kebutuhanbox') || k === 'boxqty');
                                 colIdx.box = bIdx;
-                                // Cari kolom khusus kebutuhan box dulu, jika tidak ada pakai kolom qty/plan (Kolom C = index 2 jika cocok)
-                                const explicitBoxNeed = normCells.findIndex(k => ['kebutuhanbox', 'boxqty', 'qtybox', 'needbox', 'totalbox', 'kebutuhan'].some(p => k.includes(p)));
-                                const generalQty = normCells.findIndex((k, idx) => idx !== bIdx && ['qty', 'plan', 'jumlah', 'target', 'order', 'finishing'].some(p => k.includes(p)));
-                                colIdx.boxNeed = explicitBoxNeed !== -1 ? explicitBoxNeed : (generalQty !== -1 ? generalQty : qIdx);
-                                colIdx.qtyPlan = generalQty !== -1 ? generalQty : colIdx.boxNeed;
+                                colIdx.qtyPerBox = normCells.findIndex(k => k === 'qtybox' || k === 'qtyperbox' || k === 'stdpack');
                                 break;
                             }
                         }
 
                         if (headerRowIdx === -1) continue;
 
-                        // Fallback posisi standar jika header tidak memakai kata kunci standar (misal: Kolom A=Line/Part, Kolom B=Box, Kolom C=Plan/Kebutuhan)
-                        if (colIdx.box === -1) {
-                            // Cek kolom mana yang nilainya cocok dengan MasterBox
-                            for (let c = 0; c < (matrix[headerRowIdx] || []).length; c++) {
-                                const sampleVal = String(matrix[headerRowIdx + 1]?.[c] || '').trim().toUpperCase();
-                                if (appState.boxTypes.includes(sampleVal) || /^(FG|BOX|PLT)[-_]/i.test(sampleVal)) {
-                                    colIdx.box = c;
-                                    break;
-                                }
-                            }
-                        }
-                        if (colIdx.boxNeed === -1 && (matrix[headerRowIdx] || []).length >= 3) {
-                            colIdx.boxNeed = 2; // Kolom C (index 2)
-                        }
-                        if (colIdx.line === -1) colIdx.line = 0;
+                        const parseNum = (v) => {
+                            if (typeof v === 'number') return v;
+                            const cleaned = String(v || '').replace(/[^0-9.-]/g, '');
+                            return parseFloat(cleaned) || 0;
+                        };
 
                         for (let r = headerRowIdx + 1; r < matrix.length; r++) {
                             const row = matrix[r];
                             if (!row || row.every(c => String(c || '').trim() === '')) continue;
+
+                            const rawBox = colIdx.box !== -1 ? normalizeBoxCode(row[colIdx.box]) : '';
+                            if (!rawBox || rawBox === 'TYPE BOX') continue;
 
                             let formattedDate = getTodayWIBISO();
                             if (colIdx.date !== -1 && row[colIdx.date] !== '') {
@@ -1774,23 +1797,22 @@
 
                             const lineMesin = colIdx.line !== -1 ? String(row[colIdx.line] || '-').trim() : '-';
                             const partNo = colIdx.partNo !== -1 ? String(row[colIdx.partNo] || '-').trim() : '-';
-                            const partName = colIdx.partName !== -1 ? String(row[colIdx.partName] || '-').trim() : '-';
-                            const rawBox = colIdx.box !== -1 ? String(row[colIdx.box] || '').trim().toUpperCase() : '';
-                            const parseNum = (v) => {
-                                if (typeof v === 'number') return Math.round(v);
-                                const cleaned = String(v || '').replace(/[^0-9.-]/g, '');
-                                return parseInt(cleaned, 10) || 0;
-                            };
+                            const qtyPlan = colIdx.qtyPlan !== -1 ? Math.round(parseNum(row[colIdx.qtyPlan])) : 0;
+                            const kanbanVal = colIdx.kanban !== -1 ? parseNum(row[colIdx.kanban]) : 0;
+                            const qtyPerBoxVal = colIdx.qtyPerBox !== -1 ? parseNum(row[colIdx.qtyPerBox]) : 0;
 
-                            const kebutuhanBox = colIdx.boxNeed !== -1 ? parseNum(row[colIdx.boxNeed]) : 0;
-                            const qtyPlan = colIdx.qtyPlan !== -1 ? parseNum(row[colIdx.qtyPlan]) : kebutuhanBox;
+                            // Kebutuhan Box: utamakan kolom Kanban (G), atau hitung Quantity / QTY/BOX
+                            let kebutuhanBox = Math.ceil(kanbanVal);
+                            if (kebutuhanBox <= 0 && qtyPlan > 0 && qtyPerBoxVal > 0) {
+                                kebutuhanBox = Math.ceil(qtyPlan / qtyPerBoxVal);
+                            }
 
-                            if (rawBox && kebutuhanBox > 0) {
+                            if (kebutuhanBox > 0) {
                                 parsed.push({
                                     tanggalPlan: formattedDate,
                                     lineMesin: lineMesin || '-',
                                     partNo: partNo || '-',
-                                    partName: partName || '-',
+                                    partName: partNo || '-',
                                     tipeBox: rawBox,
                                     qtyPlan,
                                     kebutuhanBox
@@ -1803,15 +1825,17 @@
 
                     if (parsed.length === 0) {
                         const headerInfo = detectedHeaders.length ? ` (Header terbaca: ${detectedHeaders.join(', ')})` : '';
-                        showToast('error', `Data tidak cocok${headerInfo}. Pastikan ada kolom Tipe Box & Qty/Plan.`);
+                        showToast('error', `Gagal membaca kolom Type BOX & Kanban${headerInfo}.`);
                         return;
                     }
 
                     appState.planItems = parsed;
-                    document.getElementById('btn-save-plan-cloud')?.classList.remove('hidden');
+                    if (appState.session?.role === 'admin') {
+                        document.getElementById('btn-save-plan-cloud')?.classList.remove('hidden');
+                    }
                     renderPlanComparison();
                     updateReportViews();
-                    showToast('success', `${parsed.length} jadwal dari "${file.name}" berhasil dimuat!`);
+                    showToast('success', `${parsed.length} item Plan Finishing berhasil dimuat dari "${file.name}"!`);
                 } catch (err) {
                     showToast('error', 'Gagal membaca file Excel: ' + err.message);
                 }
@@ -1821,6 +1845,10 @@
 
         function handleAddSinglePlanRow(e) {
             e.preventDefault();
+            if (!appState.session || appState.session.role !== 'admin') {
+                showToast('error', 'Hanya Admin yang dapat menambah jadwal Plan.');
+                return;
+            }
             const tanggalPlan = document.getElementById('plan-manual-date').value;
             const lineInput = document.getElementById('plan-manual-part').value.trim();
             const tipeBox = document.getElementById('plan-manual-box').value;
@@ -1847,6 +1875,10 @@
         }
 
         async function savePlanToCloud() {
+            if (!appState.session || appState.session.role !== 'admin') {
+                showToast('error', 'Hanya Admin yang dapat menyimpan Plan ke Sheets.');
+                return;
+            }
             if (!appState.planItems.length) return;
             const btn = document.getElementById('btn-save-plan-cloud');
             btn.disabled = true;
@@ -1868,8 +1900,13 @@
         }
 
         function clearPlanItems() {
+            if (!appState.session || appState.session.role !== 'admin') {
+                showToast('error', 'Hanya Admin yang dapat mereset data Plan.');
+                return;
+            }
             appState.planItems = [];
-            document.getElementById('plan-excel-input').value = '';
+            const fileInput = document.getElementById('plan-excel-input');
+            if (fileInput) fileInput.value = '';
             renderPlanComparison();
             updateReportViews();
             showToast('info', 'Tabel analisis Plan direset.');
