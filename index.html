@@ -1704,56 +1704,106 @@
                 try {
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array', cellDates: true });
-                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                    const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+                    let parsed = [];
+                    let detectedHeaders = [];
 
-                    if (!rawRows || rawRows.length === 0) {
-                        showToast('error', 'File Excel kosong atau tidak terbaca.');
-                        return;
+                    for (const sheetName of workbook.SheetNames) {
+                        const sheet = workbook.Sheets[sheetName];
+                        const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+                        if (!matrix || matrix.length < 2) continue;
+
+                        // Cari baris header (baris pertama dalam 10 baris awal yang punya minimal 3 kolom terisi)
+                        let headerRowIdx = -1;
+                        let colIdx = { date: -1, line: -1, partNo: -1, partName: -1, box: -1, qtyPlan: -1, boxNeed: -1 };
+
+                        for (let r = 0; r < Math.min(matrix.length, 10); r++) {
+                            const rowCells = matrix[r].map(c => String(c || '').trim());
+                            const normCells = rowCells.map(c => c.toLowerCase().replace(/[^a-z0-9]/g, ''));
+
+                            const bIdx = normCells.findIndex(k => ['tipebox', 'typebox', 'box', 'jenisbox', 'kodebox', 'packaging', 'polybox', 'container', 'boxtype'].some(p => k === p || k.includes('box')));
+                            const qIdx = normCells.findIndex(k => ['kebutuhanbox', 'boxqty', 'qtybox', 'needbox', 'totalbox', 'kebutuhan', 'qty', 'plan', 'jumlah', 'target', 'order', 'pcs'].some(p => k === p || k.includes(p)));
+
+                            if (bIdx !== -1 || rowCells.filter(Boolean).length >= 3) {
+                                headerRowIdx = r;
+                                detectedHeaders = rowCells.filter(Boolean);
+                                colIdx.date = normCells.findIndex(k => ['tanggal', 'date', 'tgl', 'schedule', 'hari'].some(p => k.includes(p)));
+                                colIdx.line = normCells.findIndex(k => ['line', 'mesin', 'machine', 'mc', 'proses', 'area'].some(p => k.includes(p)));
+                                colIdx.partNo = normCells.findIndex(k => ['partno', 'kodepart', 'itemcode', 'model', 'part'].some(p => k.includes(p)));
+                                colIdx.partName = normCells.findIndex(k => ['partname', 'namapart', 'desc', 'produk', 'itemname'].some(p => k.includes(p)));
+                                colIdx.box = bIdx;
+                                // Cari kolom khusus kebutuhan box dulu, jika tidak ada pakai kolom qty/plan (Kolom C = index 2 jika cocok)
+                                const explicitBoxNeed = normCells.findIndex(k => ['kebutuhanbox', 'boxqty', 'qtybox', 'needbox', 'totalbox', 'kebutuhan'].some(p => k.includes(p)));
+                                const generalQty = normCells.findIndex((k, idx) => idx !== bIdx && ['qty', 'plan', 'jumlah', 'target', 'order', 'finishing'].some(p => k.includes(p)));
+                                colIdx.boxNeed = explicitBoxNeed !== -1 ? explicitBoxNeed : (generalQty !== -1 ? generalQty : qIdx);
+                                colIdx.qtyPlan = generalQty !== -1 ? generalQty : colIdx.boxNeed;
+                                break;
+                            }
+                        }
+
+                        if (headerRowIdx === -1) continue;
+
+                        // Fallback posisi standar jika header tidak memakai kata kunci standar (misal: Kolom A=Line/Part, Kolom B=Box, Kolom C=Plan/Kebutuhan)
+                        if (colIdx.box === -1) {
+                            // Cek kolom mana yang nilainya cocok dengan MasterBox
+                            for (let c = 0; c < (matrix[headerRowIdx] || []).length; c++) {
+                                const sampleVal = String(matrix[headerRowIdx + 1]?.[c] || '').trim().toUpperCase();
+                                if (appState.boxTypes.includes(sampleVal) || /^(FG|BOX|PLT)[-_]/i.test(sampleVal)) {
+                                    colIdx.box = c;
+                                    break;
+                                }
+                            }
+                        }
+                        if (colIdx.boxNeed === -1 && (matrix[headerRowIdx] || []).length >= 3) {
+                            colIdx.boxNeed = 2; // Kolom C (index 2)
+                        }
+                        if (colIdx.line === -1) colIdx.line = 0;
+
+                        for (let r = headerRowIdx + 1; r < matrix.length; r++) {
+                            const row = matrix[r];
+                            if (!row || row.every(c => String(c || '').trim() === '')) continue;
+
+                            let formattedDate = getTodayWIBISO();
+                            if (colIdx.date !== -1 && row[colIdx.date] !== '') {
+                                const rawDate = row[colIdx.date];
+                                if (rawDate instanceof Date && !isNaN(rawDate)) {
+                                    formattedDate = `${rawDate.getFullYear()}-${String(rawDate.getMonth() + 1).padStart(2, '0')}-${String(rawDate.getDate()).padStart(2, '0')}`;
+                                } else {
+                                    formattedDate = String(rawDate).trim();
+                                }
+                            }
+
+                            const lineMesin = colIdx.line !== -1 ? String(row[colIdx.line] || '-').trim() : '-';
+                            const partNo = colIdx.partNo !== -1 ? String(row[colIdx.partNo] || '-').trim() : '-';
+                            const partName = colIdx.partName !== -1 ? String(row[colIdx.partName] || '-').trim() : '-';
+                            const rawBox = colIdx.box !== -1 ? String(row[colIdx.box] || '').trim().toUpperCase() : '';
+                            const parseNum = (v) => {
+                                if (typeof v === 'number') return Math.round(v);
+                                const cleaned = String(v || '').replace(/[^0-9.-]/g, '');
+                                return parseInt(cleaned, 10) || 0;
+                            };
+
+                            const kebutuhanBox = colIdx.boxNeed !== -1 ? parseNum(row[colIdx.boxNeed]) : 0;
+                            const qtyPlan = colIdx.qtyPlan !== -1 ? parseNum(row[colIdx.qtyPlan]) : kebutuhanBox;
+
+                            if (rawBox && kebutuhanBox > 0) {
+                                parsed.push({
+                                    tanggalPlan: formattedDate,
+                                    lineMesin: lineMesin || '-',
+                                    partNo: partNo || '-',
+                                    partName: partName || '-',
+                                    tipeBox: rawBox,
+                                    qtyPlan,
+                                    kebutuhanBox
+                                });
+                            }
+                        }
+
+                        if (parsed.length > 0) break;
                     }
 
-                    const parsed = [];
-                    rawRows.forEach(row => {
-                        const keys = Object.keys(row);
-                        const findCol = (patterns) => {
-                            const matchedKey = keys.find(k => patterns.some(p => k.toLowerCase().replace(/[^a-z0-9]/g, '').includes(p)));
-                            return matchedKey ? row[matchedKey] : '';
-                        };
-
-                        let rawDate = findCol(['tanggal', 'date', 'tgl', 'schedule']);
-                        let formattedDate = getTodayWIBISO();
-                        if (rawDate instanceof Date && !isNaN(rawDate)) {
-                            const y = rawDate.getFullYear();
-                            const m = String(rawDate.getMonth() + 1).padStart(2, '0');
-                            const d = String(rawDate.getDate()).padStart(2, '0');
-                            formattedDate = `${y}-${m}-${d}`;
-                        } else if (String(rawDate).trim()) {
-                            formattedDate = String(rawDate).trim();
-                        }
-
-                        const lineMesin = String(findCol(['line', 'mesin', 'machine', 'mc']) || '-').trim();
-                        const partNo = String(findCol(['partno', 'kodepart', 'itemcode', 'model']) || '-').trim();
-                        const partName = String(findCol(['partname', 'namapart', 'desc', 'produk']) || '-').trim();
-                        const rawBox = String(findCol(['tipebox', 'typebox', 'box', 'packaging', 'container', 'polybox']) || '').trim().toUpperCase();
-                        const qtyPlan = parseInt(findCol(['qtyplan', 'planqty', 'target', 'qtyprod', 'order']), 10) || 0;
-                        const boxNeedRaw = parseInt(findCol(['kebutuhanbox', 'boxqty', 'qtybox', 'needbox', 'totalbox', 'kebutuhan']), 10) || 0;
-                        const kebutuhanBox = boxNeedRaw > 0 ? boxNeedRaw : qtyPlan;
-
-                        if (rawBox && kebutuhanBox > 0) {
-                            parsed.push({
-                                tanggalPlan: formattedDate,
-                                lineMesin,
-                                partNo,
-                                partName,
-                                tipeBox: rawBox,
-                                qtyPlan,
-                                kebutuhanBox
-                            });
-                        }
-                    });
-
                     if (parsed.length === 0) {
-                        showToast('error', 'Tidak ditemukan kolom Tipe Box & Kebutuhan Box di file Excel.');
+                        const headerInfo = detectedHeaders.length ? ` (Header terbaca: ${detectedHeaders.join(', ')})` : '';
+                        showToast('error', `Data tidak cocok${headerInfo}. Pastikan ada kolom Tipe Box & Qty/Plan.`);
                         return;
                     }
 
