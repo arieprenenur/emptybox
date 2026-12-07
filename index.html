@@ -15,26 +15,20 @@
     <link rel="icon" type="image/svg+xml" href="./icon-kbi.svg" id="favicon-link">
     <link rel="apple-touch-icon" href="./icon-kbi.svg" id="apple-icon-link">
 
-    <!-- Tailwind CSS, Font Awesome & Chart.js -->
+    <!-- Tailwind CSS, Font Awesome, Chart.js & SheetJS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
-                        kbi: {
-                            red: '#E62E00',
-                            darkred: '#B92500',
-                            navy: '#1e3a8a',
-                            slate: '#0f172a'
-                        }
+                        kbi: { red: '#E62E00', darkred: '#B92500', navy: '#1e3a8a', slate: '#0f172a' }
                     }
                 }
             }
@@ -49,145 +43,123 @@
             <!-- Brand & Logo KBI -->
             <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('report')">
                 <div class="bg-white p-1.5 rounded-xl shadow-sm flex items-center justify-center shrink-0">
-                    <!-- Logo Resmi KBI (4 Bilah Merah #E62E00) -->
                     <svg width="36" height="30" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo KBI">
-                        <!-- Bilah 1 (Kiri Luar) -->
                         <path d="M6 26 L34 15 L34 85 L6 74 L16 50 Z" fill="#E62E00"/>
-                        <!-- Bilah 2 (Kiri Dalam) -->
                         <path d="M39 13 L57 6 L57 94 L39 87 Z" fill="#E62E00"/>
-                        <!-- Bilah 3 (Kanan Dalam) -->
                         <path d="M63 6 L81 13 L81 87 L63 94 Z" fill="#E62E00"/>
-                        <!-- Bilah 4 (Kanan Luar) -->
                         <path d="M86 15 L114 26 L104 50 L114 74 L86 85 Z" fill="#E62E00"/>
                     </svg>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none text-white">CONTROL BOX FG</h1>
-                        <span id="mode-badge" class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">PREVIEW MODE</span>
+                        <span id="mode-badge" class="hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">LIVE GAS</span>
                     </div>
                     <p class="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">PT. Kyoraku Blowmolding Indonesia</p>
                 </div>
             </div>
 
-            <!-- Action Buttons (Install PWA & Auth) -->
+            <!-- Action Controls (Install PWA + Login / Active Session) -->
             <div class="flex items-center gap-2">
-                <!-- Tombol Install PWA (Selalu Tampil agar mudah di-install di semua perangkat) -->
-                <button id="btn-install-pwa" onclick="triggerInstallPWA()" class="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl transition shadow-sm">
+                <button id="btn-install-pwa" onclick="triggerInstallPWA()" class="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm transition">
                     <i class="fa-solid fa-download"></i>
-                    <span class="hidden sm:inline">Install App</span>
+                    <span>Install App</span>
                 </button>
 
-                <!-- Tombol Login (Saat Guest) -->
-                <button id="btn-open-login" onclick="openLoginModal()" class="flex items-center gap-2 bg-[#E62E00] hover:bg-[#c82800] text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition shadow-md">
+                <button id="btn-open-login" onclick="openLoginModal()" class="flex items-center gap-2 bg-kbi-red hover:bg-kbi-darkred text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-md transition">
                     <i class="fa-solid fa-right-to-bracket"></i>
                     <span>Masuk / Input Data</span>
                 </button>
 
-                <!-- Profil Aktif & Logout (Saat Sudah Login) -->
-                <div id="user-profile-box" class="hidden items-center gap-2 bg-slate-800 border border-slate-700 pl-3 pr-1.5 py-1 rounded-xl">
-                    <div class="text-right leading-tight">
-                        <div class="flex items-center justify-end gap-1.5">
-                            <span id="active-role-badge" class="text-[10px] font-bold uppercase px-1.5 py-0.2 rounded bg-blue-600 text-white">USER</span>
-                            <span id="active-user-name" class="text-xs sm:text-sm font-bold text-white truncate max-w-[110px] sm:max-w-[160px]">Operator</span>
+                <div id="active-user-pill" class="hidden items-center gap-2 bg-slate-800 border border-slate-700 pl-3 pr-1.5 py-1 rounded-xl">
+                    <div class="text-left leading-tight">
+                        <div class="flex items-center gap-1.5">
+                            <span id="badge-role" class="text-[10px] font-bold uppercase px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-300">USER</span>
+                            <span id="active-user-name" class="text-xs font-bold text-white truncate max-w-[90px] sm:max-w-[140px]">Operator</span>
                         </div>
-                        <p id="active-shift-info" class="text-[10px] text-slate-400">Shift-1 • 04-Dec-2026</p>
+                        <p id="active-shift-date" class="text-[10px] text-slate-400">Shift-1 • Hari Ini</p>
                     </div>
-                    <button onclick="logoutSession()" title="Keluar Sesi" class="bg-slate-700 hover:bg-red-600 text-slate-200 hover:text-white p-2 rounded-lg transition ml-1">
+                    <button onclick="logoutSession()" title="Keluar / Ganti User" class="bg-slate-700 hover:bg-red-600 text-slate-200 hover:text-white p-2 rounded-lg transition">
                         <i class="fa-solid fa-power-off text-xs"></i>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- ==================== NAVIGATION TABS ==================== -->
-        <nav class="bg-slate-800/90 border-t border-slate-700/80 overflow-x-auto">
-            <div class="max-w-6xl mx-auto px-4 flex items-center gap-1 sm:gap-2 py-1.5 min-w-max">
-                <button data-tab="report" onclick="switchTab('report')" class="nav-tab active flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-blue-900 text-white shadow-sm">
-                    <i class="fa-solid fa-chart-pie text-blue-300"></i>
+        <!-- Secondary Navigation Bar -->
+        <nav class="bg-slate-800/90 border-t border-slate-700/70">
+            <div class="max-w-6xl mx-auto px-4 flex items-center gap-1 overflow-x-auto py-1.5 text-xs sm:text-sm">
+                <button data-nav="report" onclick="switchTab('report')" class="nav-tab active flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition bg-blue-900 text-white shadow-sm">
+                    <i class="fa-solid fa-chart-pie"></i>
                     <span>Dashboard Report</span>
                 </button>
-
-                <button data-tab="stock-in" onclick="handleProtectedTab('stock-in')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-300 hover:bg-slate-700/70 hover:text-white">
+                <button data-nav="plan-check" onclick="switchTab('plan-check')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-700/60">
+                    <i class="fa-solid fa-clipboard-check text-cyan-400"></i>
+                    <span>Plan vs Stok Box</span>
+                </button>
+                <button data-nav="stock-in" onclick="requireAuthTab('stock-in')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-700/60">
                     <i class="fa-solid fa-box-open text-emerald-400"></i>
                     <span>Stock IN</span>
-                    <i class="fa-solid fa-lock text-[10px] text-slate-500 lock-indicator"></i>
+                    <i class="fa-solid fa-lock text-[10px] text-slate-400 auth-lock-icon"></i>
                 </button>
-
-                <button data-tab="stock-out" onclick="handleProtectedTab('stock-out')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-300 hover:bg-slate-700/70 hover:text-white">
+                <button data-nav="stock-out" onclick="requireAuthTab('stock-out')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-700/60">
                     <i class="fa-solid fa-truck-ramp-box text-orange-400"></i>
                     <span>Stock OUT</span>
-                    <i class="fa-solid fa-lock text-[10px] text-slate-500 lock-indicator"></i>
+                    <i class="fa-solid fa-lock text-[10px] text-slate-400 auth-lock-icon"></i>
                 </button>
-
-                <button data-tab="disposal" onclick="handleProtectedTab('disposal')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-300 hover:bg-slate-700/70 hover:text-white">
+                <button data-nav="disposal" onclick="requireAuthTab('disposal')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-slate-700/60">
                     <i class="fa-solid fa-trash-can text-red-400"></i>
                     <span>Disposal (NG)</span>
-                    <i class="fa-solid fa-lock text-[10px] text-slate-500 lock-indicator"></i>
+                    <i class="fa-solid fa-lock text-[10px] text-slate-400 auth-lock-icon"></i>
                 </button>
-
-                <button id="nav-tab-admin" data-tab="admin" onclick="switchTab('admin')" class="nav-tab hidden items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-amber-300 hover:bg-slate-700/70">
-                    <i class="fa-solid fa-user-shield"></i>
+                <button id="nav-admin-btn" data-nav="admin" onclick="switchTab('admin')" class="hidden nav-tab items-center gap-2 px-3.5 py-2 rounded-xl font-semibold whitespace-nowrap transition text-amber-300 hover:bg-slate-700/60">
+                    <i class="fa-solid fa-shield-halved"></i>
                     <span>Admin Panel</span>
                 </button>
             </div>
         </nav>
     </header>
 
-    <!-- ==================== BANNER PWA INSTALL PROMPT (MOBILE) ==================== -->
-    <div id="pwa-banner" class="hidden bg-gradient-to-r from-blue-900 to-slate-900 text-white px-4 py-2.5 border-b border-blue-800">
-        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3 text-xs sm:text-sm">
-            <div class="flex items-center gap-2.5">
-                <span class="bg-white/10 p-1.5 rounded-lg text-blue-300"><i class="fa-solid fa-mobile-screen-button"></i></span>
-                <span>Pasang <strong>Control Box FG</strong> di layar utama HP untuk akses lebih cepat!</span>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <button onclick="triggerInstallPWA()" class="bg-[#E62E00] hover:bg-[#c82800] text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition">Install</button>
-                <button onclick="dismissInstallBanner()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <!-- ==================== MAIN CONTENT ==================== -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
 
         <!-- ========================================================== -->
-        <!-- SECTION 1: DASHBOARD REPORT (TAMPILAN PERTAMA / PUBLIK)    -->
+        <!-- SECTION 1: DASHBOARD REPORT (DEFAULT LANDING VIEW)         -->
         <!-- ========================================================== -->
         <section id="view-report" class="space-y-6">
-            <!-- Header Dashboard & Tombol Kirim WA -->
+            <!-- Header Banner & Quick Actions -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span class="text-xs font-bold uppercase tracking-wider text-blue-900">Live Warehouse Monitoring</span>
                     </div>
                     <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Dashboard Laporan Stok Box FG</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Pantau pergerakan harian Stock IN, Stock OUT, dan Disposal secara real-time.</p>
+                    <p class="text-xs sm:text-sm text-slate-500">Klik setiap kartu ringkasan di bawah untuk melihat rincian Type Box dan Qty secara mendetail.</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <button onclick="openWhatsAppModal()" class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition w-full sm:w-auto">
-                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <button onclick="openWhatsAppModal()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
                         <span>Kirim Report via WhatsApp</span>
                     </button>
-                    <button onclick="openLoginModal()" id="cta-report-login" class="flex items-center justify-center gap-2 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition w-full sm:w-auto">
+                    <button onclick="handleQuickInputCTA()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
                         <i class="fa-solid fa-pen-to-square"></i>
                         <span>Input Transaksi</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Filter Bar -->
+            <!-- Filter Bar (Daily Start Date - End Date, Default Today) -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
                     <div>
-                        <label for="report-month" class="block text-xs font-semibold text-slate-600 mb-1.5">Bulan Laporan</label>
-                        <select id="report-month" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none"></select>
+                        <label for="report-start-date" class="block text-xs font-semibold text-slate-600 mb-1.5">Tanggal Mulai (Start)</label>
+                        <input type="date" id="report-start-date" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none">
                     </div>
                     <div>
-                        <label for="report-year" class="block text-xs font-semibold text-slate-600 mb-1.5">Tahun</label>
-                        <select id="report-year" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none"></select>
+                        <label for="report-end-date" class="block text-xs font-semibold text-slate-600 mb-1.5">Tanggal Akhir (End)</label>
+                        <input type="date" id="report-end-date" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none">
                     </div>
                     <div>
                         <label for="report-boxtype" class="block text-xs font-semibold text-slate-600 mb-1.5">Filter Tipe Box</label>
@@ -195,33 +167,40 @@
                             <option value="all">Semua Tipe Box</option>
                         </select>
                     </div>
-                    <div>
-                        <button id="view-report-btn" onclick="fetchAndDisplayReport()" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                    <div class="flex gap-2">
+                        <button type="button" onclick="resetFilterToToday()" title="Reset ke Hari Ini" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold text-xs sm:text-sm py-2.5 px-3.5 rounded-xl transition whitespace-nowrap">
+                            Hari Ini
+                        </button>
+                        <button id="view-report-btn" onclick="fetchAndDisplayReport()" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
                             <i class="fa-solid fa-rotate"></i>
-                            <span>Muat Ulang Data</span>
+                            <span>Tampilkan</span>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- 3 Summary Cards -->
-            <div id="report-summary-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <!-- Diisi dinamis oleh JS -->
-            </div>
+            <!-- 4 Summary Cards: Stock IN, Stock OUT, Plan Used Prod, Disposal (Clickable Detail) -->
+            <div id="report-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
 
-            <!-- Main Chart Container -->
+            <!-- Main Chart Container (Perbandingan Per Type Box) -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
                     <div>
-                        <h3 id="main-chart-title" class="text-base sm:text-lg font-bold text-slate-900">Aktivitas IN & OUT Harian</h3>
-                        <p class="text-xs text-slate-500">Perbandingan kuantitas box masuk (IN) dan keluar (OUT) per tanggal</p>
+                        <h3 id="main-chart-title" class="text-base sm:text-lg font-bold text-slate-900">Perbandingan Stock Saat Ini vs Kebutuhan Produksi (Per Type Box)</h3>
+                        <p id="main-chart-subtitle" class="text-xs text-slate-500">Batang merah menandakan Stock Saat Ini lebih kecil dari Kebutuhan Produksi</p>
                     </div>
-                    <div class="flex items-center gap-3 text-xs font-semibold">
-                        <span class="flex items-center gap-1.5 text-emerald-700"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Stock IN</span>
-                        <span class="flex items-center gap-1.5 text-orange-700"><span class="w-3 h-3 rounded bg-orange-500 inline-block"></span> Stock OUT</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-bold">
+                            <button type="button" id="chart-mode-plan" onclick="switchChartMode('stock_vs_plan')" class="px-3 py-1.5 rounded-lg bg-blue-900 text-white shadow-sm transition">
+                                Stok vs Plan
+                            </button>
+                            <button type="button" id="chart-mode-inout" onclick="switchChartMode('in_vs_out')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                                IN vs OUT
+                            </button>
+                        </div>
                     </div>
                 </div>
-                <div class="relative w-full h-72 sm:h-80">
+                <div class="relative w-full h-80 sm:h-96">
                     <canvas id="mainChart"></canvas>
                 </div>
             </div>
@@ -231,7 +210,7 @@
                 <div class="p-5 border-b border-slate-200 flex items-center justify-between">
                     <div>
                         <h3 class="text-base sm:text-lg font-bold text-slate-900">Ringkasan Pergerakan per Tipe Box</h3>
-                        <p class="text-xs text-slate-500">Rekapitulasi total IN, OUT, Disposal, dan selisih pergerakan periode terpilih</p>
+                        <p class="text-xs text-slate-500">Rekapitulasi Begin Stock, IN, OUT, Disposal, dan Current Stock periode terpilih</p>
                     </div>
                     <span id="table-period-badge" class="text-xs font-bold bg-blue-50 text-blue-900 px-3 py-1 rounded-full border border-blue-200">-</span>
                 </div>
@@ -240,16 +219,108 @@
                         <thead>
                             <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
                                 <th class="py-3.5 px-4 font-bold">Tipe Box</th>
-                                <th class="py-3.5 px-4 font-bold text-right text-emerald-700">Total IN</th>
-                                <th class="py-3.5 px-4 font-bold text-right text-orange-700">Total OUT</th>
+                                <th class="py-3.5 px-4 font-bold text-right text-slate-700">Begin Stock</th>
+                                <th class="py-3.5 px-4 font-bold text-right text-emerald-700">Stock IN</th>
+                                <th class="py-3.5 px-4 font-bold text-right text-orange-700">Stock OUT</th>
                                 <th class="py-3.5 px-4 font-bold text-right text-red-700">Disposal</th>
-                                <th class="py-3.5 px-4 font-bold text-right text-blue-900">Net Selisih</th>
+                                <th class="py-3.5 px-4 font-bold text-right text-blue-900">Current Stock</th>
                             </tr>
                         </thead>
-                        <tbody id="box-summary-tbody" class="divide-y divide-slate-100 text-sm">
-                            <!-- Diisi dinamis oleh JS -->
-                        </tbody>
+                        <tbody id="box-summary-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
                     </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- SECTION 1B: ANALISIS KETERSEDIAAN BOX VS PLAN PRODUKSI     -->
+        <!-- ========================================================== -->
+        <section id="view-plan-check" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-cyan-100 text-cyan-900 text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full">Production Plan Integration</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Cek Ketersediaan Box vs Plan Finishing</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Bandingkan kebutuhan produksi dari file <strong>Plan Finishing.xlsx</strong> dengan <strong>Stock Saat Ini</strong> secara otomatis.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <label class="cursor-pointer flex items-center justify-center gap-2 bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-file-excel text-base"></i>
+                        <span>Upload Plan Finishing (.xlsx / .csv)</span>
+                        <input type="file" id="plan-excel-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handlePlanFileUpload(event)">
+                    </label>
+                    <button type="button" onclick="savePlanToCloud()" id="btn-save-plan-cloud" class="hidden flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Simpan Plan ke Sheets</span>
+                    </button>
+                    <button type="button" onclick="sendPlanAlertWhatsApp()" class="flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
+                        <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
+                        <span>Share Status Plan WA</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Form Tambah Item Plan Cepat -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                    <p class="text-xs font-bold text-slate-700"><i class="fa-solid fa-plus-circle text-blue-900 mr-1.5"></i>Tambah Item Plan Manual / Simulasi Kebutuhan Box</p>
+                    <span class="text-[11px] text-slate-400">Kolom Excel: Tanggal, Line/Mesin, Part No, Part Name, Tipe Box, Qty Plan, Kebutuhan Box</span>
+                </div>
+                <form onsubmit="handleAddSinglePlanRow(event)" class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 items-end">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Plan</label>
+                        <input type="date" id="plan-manual-date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-900 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Line / Mesin</label>
+                        <input type="text" id="plan-manual-part" placeholder="Line 1 / MC-02" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-900 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Type Box *</label>
+                        <select id="plan-manual-box" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold uppercase focus:border-blue-900 focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Qty Plan Part</label>
+                        <input type="number" id="plan-manual-qtypart" min="0" placeholder="500" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-900 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kebutuhan Box *</label>
+                        <input type="number" id="plan-manual-boxqty" min="1" placeholder="50" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold focus:border-blue-900 focus:outline-none">
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs py-2 px-3 rounded-xl transition">
+                            + Tambah ke Plan
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 1. Rekap Ketersediaan Stok vs Kebutuhan Produksi -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900">1. Rekap Ketersediaan Stok vs Kebutuhan Produksi</h3>
+                    <span id="plan-overall-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700">Menunggu Data Plan</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                <th class="py-3 px-4 font-bold">Type Box</th>
+                                <th class="py-3 px-4 font-bold text-right text-blue-900">Stock Saat Ini</th>
+                                <th class="py-3 px-4 font-bold text-right text-purple-800">Kebutuhan Produksi</th>
+                                <th class="py-3 px-4 font-bold text-right">Gap</th>
+                                <th class="py-3 px-4 font-bold">Detail Line</th>
+                                <th class="py-3 px-4 font-bold text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="plan-box-availability-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+                <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-[11px] text-slate-500">Data diambil dari upload harian Plan Finishing (Kolom C & Detail Line)</span>
+                    <button type="button" onclick="clearPlanItems()" class="text-xs text-red-600 hover:underline font-semibold">Reset Data Plan</button>
                 </div>
             </div>
         </section>
@@ -276,11 +347,8 @@
                 </div>
 
                 <form id="stock-in-form" class="p-5 space-y-4">
-                    <!-- Info Sesi Aktif -->
                     <div class="session-context-bar bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
-
                     <div id="items-container-in" class="space-y-3"></div>
-
                     <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
                         <button type="button" onclick="addNewItemRow('in')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm py-3 px-4 rounded-xl border border-slate-300 transition flex items-center justify-center gap-2">
                             <i class="fa-solid fa-plus text-emerald-600"></i>
@@ -317,11 +385,8 @@
                 </div>
 
                 <form id="stock-out-form" class="p-5 space-y-4">
-                    <!-- Info Sesi Aktif -->
                     <div class="session-context-bar bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
-
                     <div id="items-container-out" class="space-y-3"></div>
-
                     <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
                         <button type="button" onclick="addNewItemRow('out')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm py-3 px-4 rounded-xl border border-slate-300 transition flex items-center justify-center gap-2">
                             <i class="fa-solid fa-plus text-orange-600"></i>
@@ -358,12 +423,11 @@
                 </div>
 
                 <form id="disposal-form" class="p-5 space-y-4">
-                    <!-- Info Sesi Aktif -->
                     <div class="session-context-bar bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="disposal-box-type" class="block text-xs font-semibold text-slate-700 mb-1.5">Tipe Box *</label>
+                            <label for="disposal-box-search" class="block text-xs font-semibold text-slate-700 mb-1.5">Tipe Box *</label>
                             <div class="relative box-searchable-wrapper">
                                 <div class="relative">
                                     <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -419,54 +483,73 @@
                     </div>
                     <div>
                         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Admin Control Panel</h2>
-                        <p class="text-xs text-slate-500">Kelola Master User, Master Tipe Box, dan Pengaturan WhatsApp Report</p>
+                        <p class="text-xs text-slate-500">Kelola Master User, Master Tipe Box, Begin Stock, dan Nomor WhatsApp Report</p>
                     </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
                 <!-- Kelola Master User -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-                    <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2 text-sm">
                         <i class="fa-solid fa-users text-blue-900"></i>
                         <span>Master User (Operator)</span>
                     </h3>
                     <form onsubmit="handleAddMasterUser(event)" class="flex gap-2">
-                        <input type="text" id="new-master-user" placeholder="Nama Operator..." required class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-900 focus:outline-none">
-                        <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition">
+                        <input type="text" id="new-master-user" placeholder="Nama Operator..." required class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-900 focus:outline-none">
+                        <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white px-3 py-2 rounded-xl text-xs font-semibold transition">
                             <i class="fa-solid fa-plus"></i>
                         </button>
                     </form>
-                    <ul id="admin-user-list" class="divide-y divide-slate-100 max-h-60 overflow-y-auto text-sm"></ul>
+                    <ul id="admin-user-list" class="divide-y divide-slate-100 max-h-56 overflow-y-auto text-xs"></ul>
                 </div>
 
                 <!-- Kelola Master Tipe Box -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-                    <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2 text-sm">
                         <i class="fa-solid fa-boxes-stacked text-emerald-600"></i>
                         <span>Master Tipe Box</span>
                     </h3>
                     <form onsubmit="handleAddMasterBox(event)" class="flex gap-2">
-                        <input type="text" id="new-master-box" placeholder="Kode Tipe Box..." required class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase focus:border-blue-900 focus:outline-none">
-                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold transition">
+                        <input type="text" id="new-master-box" placeholder="Kode Tipe Box..." required class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs uppercase focus:border-blue-900 focus:outline-none">
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-semibold transition">
                             <i class="fa-solid fa-plus"></i>
                         </button>
                     </form>
-                    <ul id="admin-box-list" class="divide-y divide-slate-100 max-h-60 overflow-y-auto text-sm"></ul>
+                    <ul id="admin-box-list" class="divide-y divide-slate-100 max-h-56 overflow-y-auto text-xs"></ul>
                 </div>
 
-                <!-- Konfigurasi Default WhatsApp -->
+                <!-- Set Begin Stock (Stok Awal) -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-                    <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2 text-sm">
+                        <i class="fa-solid fa-layer-group text-indigo-700"></i>
+                        <span>Input Begin Stock</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-500">Tetapkan saldo awal stok box di gudang FG agar perhitungan stok aktual akurat.</p>
+                    <form onsubmit="handleSetBeginStock(event)" class="space-y-2.5">
+                        <select id="admin-begin-box" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold uppercase focus:border-indigo-700 focus:outline-none"></select>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="admin-begin-qty" placeholder="Qty Awal" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold focus:border-indigo-700 focus:outline-none">
+                            <input type="date" id="admin-begin-date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-indigo-700 focus:outline-none">
+                        </div>
+                        <button type="submit" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-semibold text-xs py-2.5 rounded-xl transition">
+                            Simpan Begin Stock
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Konfigurasi Daftar WhatsApp -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2 text-sm">
                         <i class="fa-brands fa-whatsapp text-emerald-600"></i>
                         <span>Daftar Nomor WA Tujuan</span>
                     </h3>
-                    <p class="text-xs text-slate-500">Tambahkan satu atau lebih nomor tujuan WhatsApp (format internasional tanpa +, contoh: 6281234567890).</p>
+                    <p class="text-[11px] text-slate-500">Tambahkan nomor WhatsApp tujuan (contoh: 6281234567890).</p>
                     <form onsubmit="handleAddWaRecipient(event)" class="space-y-2">
-                        <input type="text" id="admin-wa-label" placeholder="Nama / Jabatan (misal: Leader FG)" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none">
+                        <input type="text" id="admin-wa-label" placeholder="Nama / Jabatan (Leader FG)" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none">
                         <div class="flex gap-2">
-                            <input type="text" id="admin-default-wa" placeholder="62812xxxxxxxx" required class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none">
-                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 py-2 rounded-xl transition">
+                            <input type="text" id="admin-default-wa" placeholder="62812xxxxxxxx" required class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none">
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3 py-2 rounded-xl transition">
                                 <i class="fa-solid fa-plus"></i>
                             </button>
                         </div>
@@ -487,16 +570,23 @@
     </footer>
 
     <!-- ====================================================================== -->
-    <!-- MODAL 1: LOGIN DUAL-ROLE (USER TANPA PASSWORD & ADMIN DENGAN PASSWORD) -->
+    <!-- MODAL 1: DUAL-ROLE LOGIN (USER TANPA PASSWORD / ADMIN DENGAN PASSWORD) -->
     <!-- ====================================================================== -->
     <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
             <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <span class="bg-[#E62E00] p-2 rounded-xl"><i class="fa-solid fa-user-lock"></i></span>
+                    <div class="bg-white p-1 rounded-lg">
+                        <svg width="24" height="20" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 26 L34 15 L34 85 L6 74 L16 50 Z" fill="#E62E00"/>
+                            <path d="M39 13 L57 6 L57 94 L39 87 Z" fill="#E62E00"/>
+                            <path d="M63 6 L81 13 L81 87 L63 94 Z" fill="#E62E00"/>
+                            <path d="M86 15 L114 26 L104 50 L114 74 L86 85 Z" fill="#E62E00"/>
+                        </svg>
+                    </div>
                     <div>
-                        <h3 class="font-bold text-base leading-tight">Masuk Sesi Operasional</h3>
-                        <p class="text-[11px] text-slate-400">Pilih akses Operator (User) atau Administrator</p>
+                        <h3 class="font-bold text-base leading-tight">Akses Operasional Box</h3>
+                        <p class="text-[11px] text-slate-400">Pilih peran akses untuk memulai input transaksi</p>
                     </div>
                 </div>
                 <button onclick="closeModal('loginModal')" class="text-slate-400 hover:text-white p-1.5 rounded-lg transition">
@@ -504,73 +594,75 @@
                 </button>
             </div>
 
-            <div class="p-5 space-y-4">
-                <!-- Switch Role Tab -->
-                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
-                    <button type="button" id="tab-role-user" onclick="switchLoginRoleTab('user')" class="py-2 text-xs sm:text-sm font-bold rounded-lg bg-white text-blue-900 shadow-sm transition">
-                        <i class="fa-solid fa-user-check mr-1"></i> Operator (User)
-                    </button>
-                    <button type="button" id="tab-role-admin" onclick="switchLoginRoleTab('admin')" class="py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
-                        <i class="fa-solid fa-shield-halved mr-1"></i> Admin
-                    </button>
-                </div>
+            <div class="p-4 bg-slate-100 border-b border-slate-200 grid grid-cols-2 gap-2">
+                <button type="button" id="tab-role-user" onclick="switchLoginRole('user')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-blue-900 text-white shadow-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-user-check"></i>
+                    <span>User (Tanpa Pass)</span>
+                </button>
+                <button type="button" id="tab-role-admin" onclick="switchLoginRole('admin')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Admin (Password)</span>
+                </button>
+            </div>
 
-                <!-- Form Login User (Tanpa Password) -->
-                <form id="form-login-user" onsubmit="submitUserLogin(event)" class="space-y-3.5">
+            <!-- Form Login User (Tanpa Password) -->
+            <form id="form-login-user" onsubmit="handleUserLogin(event)" class="p-5 space-y-4">
+                <div>
+                    <label for="login-tanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Operasional *</label>
+                    <input type="date" id="login-tanggal" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-900 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="login-user-select" class="block text-xs font-semibold text-slate-700 mb-1">Nama Operator *</label>
-                        <select id="login-user-select" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none">
-                            <option value="" disabled selected>-- Pilih Nama Operator --</option>
+                        <label for="login-shift" class="block text-xs font-semibold text-slate-700 mb-1">Shift *</label>
+                        <select id="login-shift" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-blue-900 focus:outline-none">
+                            <option value="" disabled selected>Pilih Shift...</option>
+                            <option value="Shift-1">Shift-1</option>
+                            <option value="Shift-2">Shift-2</option>
+                            <option value="Shift-3">Shift-3</option>
                         </select>
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label for="login-shift-select" class="block text-xs font-semibold text-slate-700 mb-1">Shift *</label>
-                            <select id="login-shift-select" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none">
-                                <option value="Shift-1">Shift-1</option>
-                                <option value="Shift-2">Shift-2</option>
-                                <option value="Shift-3">Shift-3</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="login-date-input" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal *</label>
-                            <input type="date" id="login-date-input" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:border-blue-900 focus:bg-white focus:outline-none">
-                        </div>
+                    <div>
+                        <label for="login-user-select" class="block text-xs font-semibold text-slate-700 mb-1">Nama Operator *</label>
+                        <select id="login-user-select" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-blue-900 focus:outline-none">
+                            <option value="" disabled selected>Pilih User...</option>
+                        </select>
                     </div>
-                    <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm py-3 rounded-xl shadow-md transition mt-2">
-                        Mulai Input Data
-                    </button>
-                </form>
+                </div>
+                <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    <span>Masuk Sebagai User</span>
+                </button>
+            </form>
 
-                <!-- Form Login Admin (Dengan Password) -->
-                <form id="form-login-admin" onsubmit="submitAdminLogin(event)" class="hidden space-y-3.5">
+            <!-- Form Login Admin (Dengan Password) -->
+            <form id="form-login-admin" onsubmit="handleAdminLogin(event)" class="hidden p-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="admin-username" class="block text-xs font-semibold text-slate-700 mb-1">Username Admin *</label>
-                        <input type="text" id="admin-username" placeholder="Masukkan username admin" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-[#E62E00] focus:bg-white focus:outline-none">
+                        <label for="admin-login-tanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal *</label>
+                        <input type="date" id="admin-login-tanggal" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-900 focus:outline-none">
                     </div>
                     <div>
-                        <label for="admin-password" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
-                        <input type="password" id="admin-password" placeholder="••••••••" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-[#E62E00] focus:bg-white focus:outline-none">
+                        <label for="admin-login-shift" class="block text-xs font-semibold text-slate-700 mb-1">Shift *</label>
+                        <select id="admin-login-shift" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-blue-900 focus:outline-none">
+                            <option value="Shift-1" selected>Shift-1</option>
+                            <option value="Shift-2">Shift-2</option>
+                            <option value="Shift-3">Shift-3</option>
+                        </select>
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label for="admin-shift-select" class="block text-xs font-semibold text-slate-700 mb-1">Shift</label>
-                            <select id="admin-shift-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-[#E62E00] focus:bg-white focus:outline-none">
-                                <option value="Shift-1">Shift-1</option>
-                                <option value="Shift-2">Shift-2</option>
-                                <option value="Shift-3">Shift-3</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="admin-date-input" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
-                            <input type="date" id="admin-date-input" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:border-[#E62E00] focus:bg-white focus:outline-none">
-                        </div>
-                    </div>
-                    <button type="submit" id="btn-submit-admin-login" class="w-full bg-[#E62E00] hover:bg-[#c82800] text-white font-bold text-sm py-3 rounded-xl shadow-md transition mt-2">
-                        Masuk Sebagai Admin
-                    </button>
-                </form>
-            </div>
+                </div>
+                <div>
+                    <label for="admin-username" class="block text-xs font-semibold text-slate-700 mb-1">Username Admin *</label>
+                    <input type="text" id="admin-username" placeholder="Masukkan username admin" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-900 focus:outline-none">
+                </div>
+                <div>
+                    <label for="admin-password" class="block text-xs font-semibold text-slate-700 mb-1">Password Admin *</label>
+                    <input type="password" id="admin-password" placeholder="••••••••" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-900 focus:outline-none">
+                </div>
+                <button type="submit" id="btn-submit-admin" class="w-full bg-kbi-red hover:bg-kbi-darkred text-white font-bold text-sm py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Masuk Sebagai Admin</span>
+                </button>
+            </form>
         </div>
     </div>
 
@@ -584,25 +676,27 @@
                     <i class="fa-brands fa-whatsapp text-2xl"></i>
                     <div>
                         <h3 class="font-bold text-base leading-tight">Kirim Report via WhatsApp</h3>
-                        <p class="text-[11px] text-emerald-100">Ringkasan laporan otomatis siap kirim ke grup / atasan</p>
+                        <p class="text-[11px] text-emerald-100">Pratinjau ringkasan stok sebelum dikirim</p>
                     </div>
                 </div>
                 <button onclick="closeModal('whatsappModal')" class="text-emerald-100 hover:text-white p-1.5 rounded-lg transition">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
+
             <div class="p-5 space-y-4">
                 <div>
-                    <label for="wa-recipient-select" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Kontak / Nomor WhatsApp Tujuan</label>
-                    <select id="wa-recipient-select" onchange="onSelectWaRecipient()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-medium focus:border-emerald-600 focus:bg-white focus:outline-none mb-2">
-                        <option value="">-- Ketik Nomor Manual / Pilih di Aplikasi WA --</option>
-                    </select>
-                    <input type="text" id="wa-phone-input" placeholder="Atau ketik nomor tujuan: 6281234567890" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none">
+                    <label for="wa-recipient-select" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Nomor Tujuan Tersimpan</label>
+                    <select id="wa-recipient-select" onchange="onSelectWaRecipient()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-emerald-600 focus:outline-none mb-2"></select>
+                    <label for="wa-phone-input" class="block text-xs font-semibold text-slate-700 mb-1">Atau Ketik Nomor Tujuan WhatsApp (Opsional — kosongkan untuk pilih kontak/grup di WA)</label>
+                    <input type="text" id="wa-phone-input" placeholder="Contoh: 6281234567890" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:outline-none">
                 </div>
+
                 <div>
-                    <label for="wa-message-preview" class="block text-xs font-semibold text-slate-700 mb-1">Pratinjau Pesan Laporan</label>
-                    <textarea id="wa-message-preview" rows="10" class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono text-slate-800 focus:border-emerald-600 focus:bg-white focus:outline-none"></textarea>
+                    <label for="wa-message-preview" class="block text-xs font-semibold text-slate-700 mb-1">Format Pesan Laporan</label>
+                    <textarea id="wa-message-preview" rows="9" class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono text-slate-800 focus:border-emerald-600 focus:bg-white focus:outline-none"></textarea>
                 </div>
+
                 <div class="flex flex-col sm:flex-row gap-2.5">
                     <button type="button" onclick="copyWhatsAppText()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-xl border border-slate-300 transition flex items-center justify-center gap-2">
                         <i class="fa-regular fa-copy"></i>
@@ -610,7 +704,7 @@
                     </button>
                     <button type="button" onclick="sendWhatsAppReport()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2">
                         <i class="fa-brands fa-whatsapp text-base"></i>
-                        <span>Buka & Kirim WhatsApp</span>
+                        <span>Buka & Kirim WA</span>
                     </button>
                 </div>
             </div>
@@ -618,22 +712,39 @@
     </div>
 
     <!-- ====================================================================== -->
-    <!-- MODAL 3: DETAIL GRAFIK DISPOSAL PER TIPE BOX                           -->
+    <!-- MODAL 3: DETAIL BREAKDOWN TIPE BOX & QTY (SAAT CARD DIKLIK)            -->
     <!-- ====================================================================== -->
-    <div id="disposalModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200">
-            <div class="bg-red-600 text-white px-5 py-4 flex items-center justify-between">
+    <div id="cardDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200">
+            <div id="card-detail-header" class="bg-blue-900 text-white px-5 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-chart-column text-xl"></i>
-                    <h3 class="font-bold text-base">Rincian Harian Disposal per Tipe Box</h3>
+                    <i id="card-detail-icon" class="fa-solid fa-boxes-stacked text-xl"></i>
+                    <div>
+                        <h3 id="card-detail-title" class="font-bold text-base leading-tight">Detail Transaksi</h3>
+                        <p id="card-detail-subtitle" class="text-[11px] text-white/80">Rincian kuantitas per Type Box</p>
+                    </div>
                 </div>
-                <button onclick="closeModal('disposalModal')" class="text-red-100 hover:text-white p-1.5 rounded-lg transition">
+                <button onclick="closeModal('cardDetailModal')" class="text-white/80 hover:text-white p-1.5 rounded-lg transition">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <div class="p-5">
-                <div class="relative w-full h-72 sm:h-80">
-                    <canvas id="disposalChart"></canvas>
+            <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+                <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+                    <span class="text-xs font-bold uppercase text-slate-500">Total Akumulasi</span>
+                    <span id="card-detail-total" class="text-lg font-extrabold text-slate-900">0 Pcs</span>
+                </div>
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                <th class="py-2.5 px-4 font-bold">No</th>
+                                <th class="py-2.5 px-4 font-bold">Type Box</th>
+                                <th id="card-detail-extra-col" class="py-2.5 px-4 font-bold">Keterangan / Line</th>
+                                <th class="py-2.5 px-4 font-bold text-right">Qty (Pcs)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="card-detail-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -728,7 +839,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwu-mRqT9O8QrFS5s6Kxj0AruvWsA8TEFPrha1M6YWe9kzeoBlFCEVQbdF14eREGgehAA/exec";
 
         // =========================================================================
-        // 2. STATE APLIKASI & DATA DUMMY PREVIEW
+        // 2. STATE APLIKASI
         // =========================================================================
         let appState = {
             users: ["Operator 1 - Budi", "Operator 2 - Andi", "Operator 3 - Siti"],
@@ -736,100 +847,100 @@
             waRecipients: JSON.parse(localStorage.getItem('kbi_wa_recipients') || '[{"label":"Default Group / PIC","phone":"6281234567890"}]'),
             session: JSON.parse(localStorage.getItem('kbi_box_session') || 'null'),
             reportData: null,
+            planItems: [],
             disposalFiles: [],
             activeQRTarget: 'in',
-            qrStream: null
+            qrStream: null,
+            chartMode: 'stock_vs_plan'
         };
 
         let mainChartInstance = null;
-        let disposalChartInstance = null;
         let deferredInstallPrompt = null;
-        const CHART_COLORS = ['#E62E00', '#1e3a8a', '#f59e0b', '#10b981', '#8b5cf6', '#06b6d4', '#64748b'];
+
         const MONTHS_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-        const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+        const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
-        // Generator Data Dummy Realistis untuk Mode Preview
-        function generateMockReportData(year, month) {
-            const daysInMonth = new Date(year, month, 0).getDate();
-            const daily = {};
-            let totalIn = 0, totalOut = 0, totalDisposal = 0;
+        function getTodayWIBISO() {
+            const now = new Date();
+            const wib = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+            const y = wib.getFullYear();
+            const m = String(wib.getMonth() + 1).padStart(2, '0');
+            const d = String(wib.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
 
-            for (let d = 1; d <= Math.min(daysInMonth, 28); d++) {
-                if (d % 7 === 0) continue; // Simulasi hari libur Minggu
-                daily[d] = {};
-                appState.boxTypes.forEach((box, idx) => {
-                    const inQty = ((d * 7 + idx * 13) % 45) + 15;
-                    const outQty = ((d * 5 + idx * 11) % 40) + 10;
-                    const dispQty = (d % 4 === 0 && idx < 2) ? ((d + idx) % 4) + 1 : 0;
-
-                    daily[d][box] = { in: inQty, out: outQty, disposal: dispQty };
-                    totalIn += inQty;
-                    totalOut += outQty;
-                    totalDisposal += dispQty;
-                });
-            }
-
-            return {
-                summary: { totalIn, totalOut, totalDisposal },
-                daily,
-                boxTypes: [...appState.boxTypes]
-            };
+        function formatDateDDMMMYYYY(isoStr) {
+            if (!isoStr) return "-";
+            const parts = String(isoStr).split('-');
+            if (parts.length !== 3) return isoStr;
+            const mIdx = parseInt(parts[1], 10) - 1;
+            return `${parts[2]}-${SHORT_MONTHS[mIdx] || parts[1]}-${parts[0]}`;
         }
 
         // =========================================================================
-        // 3. INISIALISASI APLIKASI & PWA
+        // 3. INISIALISASI SAAT HALAMAN DIMUAT
         // =========================================================================
         document.addEventListener('DOMContentLoaded', () => {
-            const modeBadge = document.getElementById('mode-badge');
-            if (IS_PREVIEW) {
-                modeBadge.textContent = 'PREVIEW MODE';
-                modeBadge.className = 'hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
-            } else {
-                modeBadge.textContent = 'LIVE GAS';
-                modeBadge.className = 'hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-            }
-
             registerPWAServiceWorker();
             setupPWAInstallPrompt();
             populateStaticFilters();
             initDefaultDates();
-            syncSessionUI();
+            updateModeBadge();
+            restoreSessionUI();
+            setupFormListeners();
+
+            addNewItemRow('in');
+            addNewItemRow('out');
+
             loadMasterData().then(() => {
                 fetchAndDisplayReport();
             });
-            setupFormListeners();
         });
 
+        function updateModeBadge() {
+            const badge = document.getElementById('mode-badge');
+            if (!badge) return;
+            if (IS_PREVIEW) {
+                badge.textContent = "PREVIEW MODE";
+                badge.className = "hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30";
+            } else {
+                badge.textContent = "LIVE GAS";
+                badge.className = "hidden sm:inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+            }
+        }
+
+        function initDefaultDates() {
+            const today = getTodayWIBISO();
+            const loginTgl = document.getElementById('login-tanggal');
+            const adminTgl = document.getElementById('admin-login-tanggal');
+            const planTgl = document.getElementById('plan-manual-date');
+            const beginTgl = document.getElementById('admin-begin-date');
+            if (loginTgl) loginTgl.value = today;
+            if (adminTgl) adminTgl.value = today;
+            if (planTgl) planTgl.value = today;
+            if (beginTgl) beginTgl.value = today;
+        }
+
+        // =========================================================================
+        // 4. PWA SERVICE WORKER & INSTALL PROMPT HANDLER
+        // =========================================================================
         function registerPWAServiceWorker() {
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js')
-                    .then(reg => console.log('ServiceWorker KBI terdaftar:', reg.scope))
-                    .catch(err => console.warn('ServiceWorker dilewati (preview/non-https):', err.message));
+            if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+                navigator.serviceWorker.register('./sw.js').catch(err => {
+                    console.warn('SW registration skipped:', err.message);
+                });
             }
         }
 
         function setupPWAInstallPrompt() {
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-            const btnInstall = document.getElementById('btn-install-pwa');
-
-            if (isStandalone && btnInstall) {
-                btnInstall.classList.add('hidden');
-                return;
-            }
-
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredInstallPrompt = e;
-                if (!sessionStorage.getItem('kbi_pwa_banner_dismissed')) {
-                    document.getElementById('pwa-banner').classList.remove('hidden');
-                }
             });
 
             window.addEventListener('appinstalled', () => {
                 deferredInstallPrompt = null;
-                btnInstall?.classList.add('hidden');
-                document.getElementById('pwa-banner')?.classList.add('hidden');
-                showToast('success', 'Aplikasi Control Box FG berhasil terpasang!');
+                showToast('success', 'Aplikasi Control Box FG berhasil diinstal!');
             });
         }
 
@@ -837,83 +948,16 @@
             if (deferredInstallPrompt) {
                 deferredInstallPrompt.prompt();
                 const { outcome } = await deferredInstallPrompt.userChoice;
-                if (outcome === 'accepted') {
-                    deferredInstallPrompt = null;
-                }
+                if (outcome === 'accepted') deferredInstallPrompt = null;
             } else {
                 openModal('iosInstallModal');
             }
         }
 
-        function dismissInstallBanner() {
-            document.getElementById('pwa-banner').classList.add('hidden');
-            sessionStorage.setItem('kbi_pwa_banner_dismissed', '1');
-        }
-
         // =========================================================================
-        // 4. HELPER TANGGAL WIB & API FETCH WRAPPER
+        // 5. KOMUNIKASI API BACKEND (GAS REST API)
         // =========================================================================
-        function getTodayWIBISO() {
-            const now = new Date();
-            const wibTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
-            const yyyy = wibTime.getFullYear();
-            const mm = String(wibTime.getMonth() + 1).padStart(2, '0');
-            const dd = String(wibTime.getDate()).padStart(2, '0');
-            return `${yyyy}-${mm}-${dd}`;
-        }
-
-        function formatDateDDMMMYYYY(dateStr) {
-            if (!dateStr) return '-';
-            const parts = dateStr.split('-');
-            if (parts.length !== 3) return dateStr;
-            const monthIdx = parseInt(parts[1], 10) - 1;
-            return `${parts[2]}-${MONTHS_SHORT[monthIdx] || parts[1]}-${parts[0]}`;
-        }
-
-        function initDefaultDates() {
-            const today = getTodayWIBISO();
-            const loginDateEl = document.getElementById('login-date-input');
-            const adminDateEl = document.getElementById('admin-date-input');
-            if (loginDateEl) loginDateEl.value = today;
-            if (adminDateEl) adminDateEl.value = today;
-        }
-
         async function callBackendAPI(action, payload = {}) {
-            if (IS_PREVIEW) {
-                await new Promise(r => setTimeout(r, 350)); // Simulasi latency jaringan
-                if (action === 'getInitData') {
-                    return { status: 'success', users: appState.users, boxTypes: appState.boxTypes };
-                }
-                if (action === 'getReportData') {
-                    return { status: 'success', data: generateMockReportData(payload.year, payload.month) };
-                }
-                if (action === 'adminLogin') {
-                    const validUser = (payload.username || '').trim().toLowerCase() === 'admin';
-                    const validPass = payload.password === 'edudigital' || payload.password === 'admin2026';
-                    if (validUser && validPass) {
-                        return { status: 'success', adminName: 'Administrator KBI' };
-                    }
-                    return { status: 'error', message: 'Username atau password Admin salah! (Preview: admin / edudigital)' };
-                }
-                if (action === 'submitStockIn' || action === 'submitStockOut') {
-                    const label = action === 'submitStockIn' ? 'Stock IN' : 'Stock OUT';
-                    return { status: 'success', message: `[Preview] Data ${label} (${payload.items.length} item) berhasil dicatat!` };
-                }
-                if (action === 'submitDisposal') {
-                    return { status: 'success', message: '[Preview] Data Disposal & PDF notifikasi berhasil diproses!' };
-                }
-                if (action === 'addMasterUser') {
-                    if (!appState.users.includes(payload.name)) appState.users.push(payload.name);
-                    return { status: 'success', users: appState.users };
-                }
-                if (action === 'addMasterBox') {
-                    const code = payload.boxType.toUpperCase();
-                    if (!appState.boxTypes.includes(code)) appState.boxTypes.push(code);
-                    return { status: 'success', boxTypes: appState.boxTypes };
-                }
-            }
-
-            // Mode Production: Fetch ke Google Apps Script Web App
             try {
                 const response = await fetch(GAS_API_URL, {
                     method: 'POST',
@@ -921,216 +965,19 @@
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ action, ...payload })
                 });
-                const result = await response.json();
-                return result;
+                if (!response.ok) throw new Error(`HTTP Error ${response.status}`);
+                return await response.json();
             } catch (err) {
                 console.error('GAS API Error:', err);
                 return { status: 'error', message: 'Gagal terhubung ke server GAS: ' + err.message };
             }
         }
 
-        // =========================================================================
-        // 5. MANAJEMEN SESI LOGIN (USER TANPA PASSWORD & ADMIN DENGAN PASSWORD)
-        // =========================================================================
-        function openLoginModal() {
-            populateUserDropdowns();
-            openModal('loginModal');
-        }
-
-        function switchLoginRoleTab(role) {
-            const tabUser = document.getElementById('tab-role-user');
-            const tabAdmin = document.getElementById('tab-role-admin');
-            const formUser = document.getElementById('form-login-user');
-            const formAdmin = document.getElementById('form-login-admin');
-
-            if (role === 'user') {
-                tabUser.className = 'py-2 text-xs sm:text-sm font-bold rounded-lg bg-white text-blue-900 shadow-sm transition';
-                tabAdmin.className = 'py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
-                formUser.classList.remove('hidden');
-                formAdmin.classList.add('hidden');
-            } else {
-                tabAdmin.className = 'py-2 text-xs sm:text-sm font-bold rounded-lg bg-white text-[#E62E00] shadow-sm transition';
-                tabUser.className = 'py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
-                formAdmin.classList.remove('hidden');
-                formUser.classList.add('hidden');
-            }
-        }
-
-        function submitUserLogin(e) {
-            e.preventDefault();
-            const user = document.getElementById('login-user-select').value;
-            const shift = document.getElementById('login-shift-select').value;
-            const tanggal = document.getElementById('login-date-input').value;
-
-            if (!user || !shift || !tanggal) {
-                showToast('error', 'Harap lengkapi Nama Operator, Shift, dan Tanggal.');
-                return;
-            }
-
-            appState.session = { role: 'user', user, shift, tanggal };
-            localStorage.setItem('kbi_box_session', JSON.stringify(appState.session));
-            syncSessionUI();
-            closeModal('loginModal');
-            showToast('success', `Selamat bertugas, ${user} (${shift})`);
-            switchTab('stock-in');
-        }
-
-        async function submitAdminLogin(e) {
-            e.preventDefault();
-            const username = document.getElementById('admin-username').value.trim();
-            const password = document.getElementById('admin-password').value;
-            const shift = document.getElementById('admin-shift-select').value;
-            const tanggal = document.getElementById('admin-date-input').value || getTodayWIBISO();
-            const btn = document.getElementById('btn-submit-admin-login');
-
-            if (!username || !password) {
-                showToast('error', 'Username dan Password wajib diisi.');
-                return;
-            }
-
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Memverifikasi...';
-
-            try {
-                const res = await callBackendAPI('adminLogin', { username, password });
-                if (res && res.status === 'success') {
-                    appState.session = {
-                        role: 'admin',
-                        user: res.adminName || res.name || username,
-                        shift,
-                        tanggal
-                    };
-                    localStorage.setItem('kbi_box_session', JSON.stringify(appState.session));
-                    document.getElementById('admin-password').value = '';
-                    syncSessionUI();
-                    closeModal('loginModal');
-                    showToast('success', `Login Admin berhasil (${appState.session.user})`);
-                    switchTab('admin');
-                } else {
-                    showToast('error', (res && res.message) ? res.message : 'Username atau password Admin salah.');
-                }
-            } catch (err) {
-                showToast('error', 'Kesalahan koneksi saat login: ' + err.message);
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Masuk Sebagai Admin';
-            }
-        }
-
-        function logoutSession() {
-            appState.session = null;
-            localStorage.removeItem('kbi_box_session');
-            syncSessionUI();
-            switchTab('report');
-            showToast('info', 'Anda telah keluar dari sesi input.');
-        }
-
-        function syncSessionUI() {
-            const btnLogin = document.getElementById('btn-open-login');
-            const ctaReportLogin = document.getElementById('cta-report-login');
-            const profileBox = document.getElementById('user-profile-box');
-            const navAdmin = document.getElementById('nav-tab-admin');
-            const lockIcons = document.querySelectorAll('.lock-indicator');
-
-            if (appState.session) {
-                btnLogin.classList.add('hidden');
-                ctaReportLogin.classList.add('hidden');
-                profileBox.classList.remove('hidden');
-                profileBox.classList.add('flex');
-
-                const roleBadge = document.getElementById('active-role-badge');
-                roleBadge.textContent = appState.session.role.toUpperCase();
-                roleBadge.className = appState.session.role === 'admin'
-                    ? 'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#E62E00] text-white'
-                    : 'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-600 text-white';
-
-                document.getElementById('active-user-name').textContent = appState.session.user;
-                document.getElementById('active-shift-info').textContent = `${appState.session.shift} • ${formatDateDDMMMYYYY(appState.session.tanggal)}`;
-
-                lockIcons.forEach(el => el.classList.add('hidden'));
-
-                if (appState.session.role === 'admin') {
-                    navAdmin.classList.remove('hidden');
-                    navAdmin.classList.add('flex');
-                    renderAdminLists();
-                } else {
-                    navAdmin.classList.add('hidden');
-                    navAdmin.classList.remove('flex');
-                }
-
-                // Update info bar pada setiap form transaksi
-                document.querySelectorAll('.session-context-bar').forEach(bar => {
-                    bar.innerHTML = `
-                        <div class="flex items-center gap-2 text-slate-700">
-                            <i class="fa-solid fa-id-badge text-blue-900"></i>
-                            <span>Operator: <strong>${appState.session.user}</strong></span>
-                        </div>
-                        <div class="flex items-center gap-3 text-slate-600">
-                            <span><i class="fa-regular fa-clock mr-1"></i><strong>${appState.session.shift}</strong></span>
-                            <span><i class="fa-regular fa-calendar mr-1"></i><strong>${formatDateDDMMMYYYY(appState.session.tanggal)}</strong></span>
-                        </div>
-                    `;
-                });
-            } else {
-                btnLogin.classList.remove('hidden');
-                ctaReportLogin.classList.remove('hidden');
-                profileBox.classList.add('hidden');
-                profileBox.classList.remove('flex');
-                navAdmin.classList.add('hidden');
-                navAdmin.classList.remove('flex');
-                lockIcons.forEach(el => el.classList.remove('hidden'));
-            }
-        }
-
-        // =========================================================================
-        // 6. NAVIGASI TAB SPA
-        // =========================================================================
-        function handleProtectedTab(tabName) {
-            if (!appState.session) {
-                showToast('info', 'Silakan login terlebih dahulu untuk mengakses form input.');
-                openLoginModal();
-                return;
-            }
-            switchTab(tabName);
-        }
-
-        function switchTab(tabName) {
-            const views = ['report', 'stock-in', 'stock-out', 'disposal', 'admin'];
-            views.forEach(v => {
-                const el = document.getElementById(`view-${v}`);
-                if (el) el.classList.add('hidden');
-            });
-
-            const targetEl = document.getElementById(`view-${tabName}`);
-            if (targetEl) targetEl.classList.remove('hidden');
-
-            document.querySelectorAll('.nav-tab').forEach(btn => {
-                if (btn.dataset.tab === tabName) {
-                    btn.classList.add('bg-blue-900', 'text-white', 'shadow-sm');
-                    btn.classList.remove('text-slate-300', 'text-amber-300');
-                } else {
-                    btn.classList.remove('bg-blue-900', 'text-white', 'shadow-sm');
-                    btn.classList.add(btn.dataset.tab === 'admin' ? 'text-amber-300' : 'text-slate-300');
-                }
-            });
-
-            // Pastikan minimal ada 1 baris item pada form IN/OUT saat dibuka
-            if (tabName === 'stock-in' && document.getElementById('items-container-in').children.length === 0) {
-                addNewItemRow('in');
-            }
-            if (tabName === 'stock-out' && document.getElementById('items-container-out').children.length === 0) {
-                addNewItemRow('out');
-            }
-        }
-
-        // =========================================================================
-        // 7. LOAD MASTER DATA & POPULATE DROPDOWNS
-        // =========================================================================
         async function loadMasterData() {
             const res = await callBackendAPI('getInitData');
             if (res.status === 'success') {
-                if (Array.isArray(res.users) && res.users.length > 0) appState.users = res.users;
-                if (Array.isArray(res.boxTypes) && res.boxTypes.length > 0) appState.boxTypes = res.boxTypes;
+                if (Array.isArray(res.users) && res.users.length) appState.users = res.users;
+                if (Array.isArray(res.boxTypes) && res.boxTypes.length) appState.boxTypes = res.boxTypes;
             }
             populateUserDropdowns();
             populateBoxDropdowns();
@@ -1138,120 +985,119 @@
         }
 
         function populateUserDropdowns() {
-            const userSelect = document.getElementById('login-user-select');
-            userSelect.innerHTML = '<option value="" disabled selected>-- Pilih Nama Operator --</option>';
-            appState.users.forEach(u => userSelect.add(new Option(u, u)));
+            const loginSelect = document.getElementById('login-user-select');
+            if (!loginSelect) return;
+            loginSelect.innerHTML = '<option value="" disabled selected>Pilih User...</option>';
+            appState.users.forEach(u => loginSelect.add(new Option(u, u)));
         }
 
         function populateBoxDropdowns() {
-            const disposalHidden = document.getElementById('disposal-box-type');
-            const disposalSearch = document.getElementById('disposal-box-search');
-            if (disposalHidden && disposalSearch) {
-                const prevDisp = disposalHidden.value;
-                if (prevDisp && appState.boxTypes.includes(prevDisp)) {
-                    disposalSearch.value = prevDisp;
-                }
-                const wrapper = disposalSearch.closest('.box-searchable-wrapper');
-                if (wrapper) renderBoxDropdownOptions(wrapper, disposalSearch.value);
+            const optionsHtml = '<option value="" disabled selected>Pilih Tipe...</option>' +
+                appState.boxTypes.map(b => `<option value="${b}">${b}</option>`).join('');
+
+            const planBoxSelect = document.getElementById('plan-manual-box');
+            if (planBoxSelect) planBoxSelect.innerHTML = optionsHtml;
+
+            const adminBeginSelect = document.getElementById('admin-begin-box');
+            if (adminBeginSelect) adminBeginSelect.innerHTML = optionsHtml;
+
+            const reportFilter = document.getElementById('report-boxtype');
+            if (reportFilter) {
+                const prevFilter = reportFilter.value || 'all';
+                reportFilter.innerHTML = '<option value="all">Semua Tipe Box</option>';
+                appState.boxTypes.forEach(b => reportFilter.add(new Option(b, b)));
+                if (appState.boxTypes.includes(prevFilter)) reportFilter.value = prevFilter;
             }
 
-            // Perbarui otomatis semua baris searchable box pada Stock IN & Stock OUT
-            document.querySelectorAll('#items-container-in .box-searchable-wrapper, #items-container-out .box-searchable-wrapper').forEach(wrapper => {
-                const searchInput = wrapper.querySelector('.box-search-input');
-                const hiddenInput = wrapper.querySelector('.box-type');
-                if (hiddenInput && hiddenInput.value && appState.boxTypes.includes(hiddenInput.value)) {
-                    searchInput.value = hiddenInput.value;
+            document.querySelectorAll('.box-searchable-wrapper').forEach(wrapper => {
+                const inputEl = wrapper.querySelector('.box-search-input');
+                const dropdownEl = wrapper.querySelector('.box-dropdown-list');
+                if (inputEl && dropdownEl && !dropdownEl.classList.contains('hidden')) {
+                    renderBoxDropdownOptions(wrapper, inputEl.value);
                 }
-                renderBoxDropdownOptions(wrapper, searchInput ? searchInput.value : '');
             });
-        }
-
-        function renderBoxDropdownOptions(wrapper, query = '') {
-            const listEl = wrapper.querySelector('.box-dropdown-list');
-            const hiddenInput = wrapper.querySelector('.box-type');
-            if (!listEl) return;
-
-            const q = String(query || '').trim().toUpperCase();
-            const selectedVal = hiddenInput ? hiddenInput.value : '';
-            const filtered = q
-                ? appState.boxTypes.filter(b => b.toUpperCase().includes(q))
-                : appState.boxTypes;
-
-            if (filtered.length === 0) {
-                listEl.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400 italic">Tipe box "${q}" tidak ditemukan</div>`;
-                return;
-            }
-
-            listEl.innerHTML = filtered.map(b => {
-                const isSelected = b === selectedVal;
-                return `
-                    <button type="button" onmousedown="selectBoxOption(event, this, '${b.replace(/'/g, "\\'")}')"
-                        class="w-full text-left px-3.5 py-2 text-xs sm:text-sm flex items-center justify-between transition ${isSelected ? 'bg-blue-50 text-blue-900 font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium'}">
-                        <span>${b}</span>
-                        ${isSelected ? '<i class="fa-solid fa-check text-blue-600 text-xs"></i>' : ''}
-                    </button>
-                `;
-            }).join('');
         }
 
         function openBoxDropdown(inputEl) {
             const wrapper = inputEl.closest('.box-searchable-wrapper');
             if (!wrapper) return;
-            // Tutup dropdown lain yang sedang terbuka
-            document.querySelectorAll('.box-dropdown-list').forEach(el => el.classList.add('hidden'));
-            renderBoxDropdownOptions(wrapper, '');
+            renderBoxDropdownOptions(wrapper, inputEl.value);
             wrapper.querySelector('.box-dropdown-list')?.classList.remove('hidden');
         }
 
         function filterBoxDropdown(inputEl) {
             const wrapper = inputEl.closest('.box-searchable-wrapper');
             if (!wrapper) return;
+            const query = inputEl.value.trim().toUpperCase();
             const hiddenInput = wrapper.querySelector('.box-type');
             const clearBtn = wrapper.querySelector('.box-clear-btn');
-            const typed = inputEl.value.trim().toUpperCase();
 
-            // Jika teks persis sama dengan master box, otomatis set nilai valid
-            const exactMatch = appState.boxTypes.find(b => b.toUpperCase() === typed);
-            if (hiddenInput) hiddenInput.value = exactMatch || '';
             if (clearBtn) clearBtn.classList.toggle('hidden', inputEl.value.length === 0);
+            const exactMatch = appState.boxTypes.find(b => b.toUpperCase() === query);
+            if (hiddenInput) hiddenInput.value = exactMatch || '';
 
-            renderBoxDropdownOptions(wrapper, typed);
+            renderBoxDropdownOptions(wrapper, inputEl.value);
             wrapper.querySelector('.box-dropdown-list')?.classList.remove('hidden');
+        }
+
+        function renderBoxDropdownOptions(wrapper, filterText = '') {
+            const dropdownEl = wrapper.querySelector('.box-dropdown-list');
+            const hiddenInput = wrapper.querySelector('.box-type');
+            if (!dropdownEl) return;
+
+            const keyword = String(filterText || '').trim().toUpperCase();
+            const selectedVal = hiddenInput ? hiddenInput.value : '';
+            const matches = appState.boxTypes.filter(b => b.toUpperCase().includes(keyword));
+
+            if (matches.length === 0) {
+                dropdownEl.innerHTML = `<div class="px-3.5 py-3 text-xs text-slate-400 text-center">Tipe box "${filterText}" tidak ditemukan</div>`;
+                return;
+            }
+
+            dropdownEl.innerHTML = matches.map(box => {
+                const isSelected = box === selectedVal;
+                return `
+                    <button type="button" onmousedown="selectBoxOption(event, this, '${box.replace(/'/g, "\\'")}')"
+                        class="w-full text-left px-3.5 py-2.5 flex items-center justify-between hover:bg-blue-50 transition ${isSelected ? 'bg-blue-50 text-blue-900 font-bold' : 'text-slate-700 font-medium'}">
+                        <span>${box}</span>
+                        ${isSelected ? '<i class="fa-solid fa-check text-blue-900 text-xs"></i>' : ''}
+                    </button>
+                `;
+            }).join('');
         }
 
         function selectBoxOption(event, optionBtn, boxValue) {
             event.preventDefault();
             const wrapper = optionBtn.closest('.box-searchable-wrapper');
             if (!wrapper) return;
-            const searchInput = wrapper.querySelector('.box-search-input');
-            const hiddenInput = wrapper.querySelector('.box-type');
-            const clearBtn = wrapper.querySelector('.box-clear-btn');
-            const listEl = wrapper.querySelector('.box-dropdown-list');
 
-            if (searchInput) searchInput.value = boxValue;
+            const inputEl = wrapper.querySelector('.box-search-input');
+            const hiddenInput = wrapper.querySelector('.box-type');
+            const dropdownEl = wrapper.querySelector('.box-dropdown-list');
+            const clearBtn = wrapper.querySelector('.box-clear-btn');
+
+            if (inputEl) inputEl.value = boxValue;
             if (hiddenInput) hiddenInput.value = boxValue;
             if (clearBtn) clearBtn.classList.remove('hidden');
-            if (listEl) listEl.classList.add('hidden');
+            if (dropdownEl) dropdownEl.classList.add('hidden');
 
-            // Pindahkan fokus otomatis ke input Qty di baris yang sama agar cepat diinput
             const row = wrapper.closest('.item-row');
             const qtyInput = row ? row.querySelector('.qty') : document.getElementById('disposal-qty');
             if (qtyInput) qtyInput.focus();
         }
 
-        function clearBoxSearch(event, btnEl) {
+        function clearBoxSearch(event, clearBtn) {
             event.preventDefault();
-            const wrapper = btnEl.closest('.box-searchable-wrapper');
+            const wrapper = clearBtn.closest('.box-searchable-wrapper');
             if (!wrapper) return;
-            const searchInput = wrapper.querySelector('.box-search-input');
+
+            const inputEl = wrapper.querySelector('.box-search-input');
             const hiddenInput = wrapper.querySelector('.box-type');
-            if (searchInput) {
-                searchInput.value = '';
-                searchInput.focus();
-            }
+            if (inputEl) { inputEl.value = ''; inputEl.focus(); }
             if (hiddenInput) hiddenInput.value = '';
-            btnEl.classList.add('hidden');
-            openBoxDropdown(searchInput);
+            clearBtn.classList.add('hidden');
+            renderBoxDropdownOptions(wrapper, '');
+            wrapper.querySelector('.box-dropdown-list')?.classList.remove('hidden');
         }
 
         function handleBoxInputBlur(inputEl) {
@@ -1259,84 +1105,252 @@
                 const wrapper = inputEl.closest('.box-searchable-wrapper');
                 if (!wrapper) return;
                 const hiddenInput = wrapper.querySelector('.box-type');
-                const listEl = wrapper.querySelector('.box-dropdown-list');
-                if (listEl) listEl.classList.add('hidden');
+                const dropdownEl = wrapper.querySelector('.box-dropdown-list');
+                const clearBtn = wrapper.querySelector('.box-clear-btn');
 
-                // Pastikan teks input selaras dengan pilihan valid dari MasterBox
-                if (hiddenInput && hiddenInput.value) {
-                    inputEl.value = hiddenInput.value;
-                } else {
-                    const exactMatch = appState.boxTypes.find(b => b.toUpperCase() === inputEl.value.trim().toUpperCase());
-                    if (exactMatch) {
-                        inputEl.value = exactMatch;
-                        if (hiddenInput) hiddenInput.value = exactMatch;
-                    } else {
-                        inputEl.value = '';
-                        wrapper.querySelector('.box-clear-btn')?.classList.add('hidden');
-                    }
+                if (dropdownEl) dropdownEl.classList.add('hidden');
+                if (hiddenInput && !hiddenInput.value) {
+                    inputEl.value = '';
+                    if (clearBtn) clearBtn.classList.add('hidden');
                 }
             }, 150);
         }
 
         // =========================================================================
-        // 8. DASHBOARD REPORT, GRAFIK & RINGKASAN TABEL
+        // 6. NAVIGASI TAB & AUTHENTICATION (DUAL-ROLE)
         // =========================================================================
-        function populateStaticFilters() {
-            const monthSelect = document.getElementById('report-month');
-            const yearSelect = document.getElementById('report-year');
-            if (!monthSelect || !yearSelect) return;
+        function switchTab(tabName) {
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`view-${tabName}`);
+            if (target) target.classList.remove('hidden');
 
-            monthSelect.innerHTML = '';
-            yearSelect.innerHTML = '';
-
-            MONTHS_ID.forEach((m, idx) => monthSelect.add(new Option(m, idx + 1)));
-
-            const nowWIB = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
-            const currentYear = nowWIB.getFullYear();
-            for (let y = currentYear + 1; y >= currentYear - 2; y--) {
-                yearSelect.add(new Option(y, y));
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('bg-blue-900', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-300');
+            });
+            const activeBtn = document.querySelector(`.nav-tab[data-nav="${tabName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-blue-900', 'text-white', 'shadow-sm');
+                activeBtn.classList.remove('text-slate-300');
             }
 
-            monthSelect.value = nowWIB.getMonth() + 1;
-            yearSelect.value = currentYear;
+            if (tabName === 'plan-check') renderPlanComparison();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function requireAuthTab(tabName) {
+            if (!appState.session) {
+                showToast('info', 'Silakan Login sebagai User atau Admin terlebih dahulu untuk input data.');
+                openLoginModal(tabName);
+                return;
+            }
+            switchTab(tabName);
+        }
+
+        function handleQuickInputCTA() {
+            if (!appState.session) {
+                openLoginModal('stock-in');
+            } else {
+                switchTab('stock-in');
+            }
+        }
+
+        let pendingRedirectTab = 'stock-in';
+
+        function openLoginModal(redirectTab = 'stock-in') {
+            pendingRedirectTab = redirectTab;
+            openModal('loginModal');
+        }
+
+        function switchLoginRole(role) {
+            const btnUser = document.getElementById('tab-role-user');
+            const btnAdmin = document.getElementById('tab-role-admin');
+            const formUser = document.getElementById('form-login-user');
+            const formAdmin = document.getElementById('form-login-admin');
+
+            if (role === 'user') {
+                btnUser.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-blue-900 text-white shadow-sm flex items-center justify-center gap-2";
+                btnAdmin.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200 flex items-center justify-center gap-2";
+                formUser.classList.remove('hidden');
+                formAdmin.classList.add('hidden');
+            } else {
+                btnAdmin.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-kbi-red text-white shadow-sm flex items-center justify-center gap-2";
+                btnUser.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-slate-600 hover:text-slate-900 border border-slate-200 flex items-center justify-center gap-2";
+                formAdmin.classList.remove('hidden');
+                formUser.classList.add('hidden');
+            }
+        }
+
+        function handleUserLogin(e) {
+            e.preventDefault();
+            const tanggal = document.getElementById('login-tanggal').value;
+            const shift = document.getElementById('login-shift').value;
+            const user = document.getElementById('login-user-select').value;
+
+            if (!tanggal || !shift || !user) {
+                showToast('error', 'Harap lengkapi Tanggal, Shift, dan Nama Operator.');
+                return;
+            }
+
+            appState.session = { role: 'user', user, shift, tanggal };
+            localStorage.setItem('kbi_box_session', JSON.stringify(appState.session));
+            restoreSessionUI();
+            closeModal('loginModal');
+            showToast('success', `Selamat bertugas, ${user} (${shift})!`);
+            switchTab(pendingRedirectTab);
+        }
+
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const tanggal = document.getElementById('admin-login-tanggal').value;
+            const shift = document.getElementById('admin-login-shift').value;
+            const username = document.getElementById('admin-username').value.trim();
+            const password = document.getElementById('admin-password').value;
+
+            const btn = document.getElementById('btn-submit-admin');
+            const origText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memverifikasi...</span>';
+
+            const res = await callBackendAPI('adminLogin', { username, password });
+
+            btn.disabled = false;
+            btn.innerHTML = origText;
+
+            if (res.status === 'success') {
+                appState.session = { role: 'admin', user: res.adminName || username, shift, tanggal };
+                localStorage.setItem('kbi_box_session', JSON.stringify(appState.session));
+                restoreSessionUI();
+                closeModal('loginModal');
+                showToast('success', `Login Admin berhasil (${appState.session.user})`);
+                switchTab('admin');
+            } else {
+                showToast('error', res.message || 'Username atau Password Admin salah!');
+            }
+        }
+
+        function logoutSession() {
+            appState.session = null;
+            localStorage.removeItem('kbi_box_session');
+            restoreSessionUI();
+            switchTab('report');
+            showToast('info', 'Sesi ditutup. Anda kembali ke mode publik Dashboard Report.');
+        }
+
+        function restoreSessionUI() {
+            const btnLogin = document.getElementById('btn-open-login');
+            const userPill = document.getElementById('active-user-pill');
+            const navAdmin = document.getElementById('nav-admin-btn');
+            const lockIcons = document.querySelectorAll('.auth-lock-icon');
+
+            if (appState.session) {
+                btnLogin.classList.add('hidden');
+                userPill.classList.remove('hidden');
+                userPill.classList.add('flex');
+
+                document.getElementById('active-user-name').textContent = appState.session.user;
+                document.getElementById('active-shift-date').textContent = `${appState.session.shift} • ${formatDateDDMMMYYYY(appState.session.tanggal)}`;
+
+                const badgeRole = document.getElementById('badge-role');
+                if (appState.session.role === 'admin') {
+                    badgeRole.textContent = 'ADMIN';
+                    badgeRole.className = 'text-[10px] font-bold uppercase px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                    navAdmin.classList.remove('hidden');
+                    navAdmin.classList.add('flex');
+                } else {
+                    badgeRole.textContent = 'USER';
+                    badgeRole.className = 'text-[10px] font-bold uppercase px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-300';
+                    navAdmin.classList.add('hidden');
+                    navAdmin.classList.remove('flex');
+                }
+
+                lockIcons.forEach(ic => ic.classList.add('hidden'));
+
+                document.querySelectorAll('.session-context-bar').forEach(bar => {
+                    bar.innerHTML = `
+                        <div class="flex items-center gap-2 text-slate-700">
+                            <i class="fa-solid fa-id-badge text-blue-900"></i>
+                            <span>Operator: <strong>${appState.session.user}</strong></span>
+                        </div>
+                        <div class="flex items-center gap-3 text-slate-600">
+                            <span><i class="fa-solid fa-clock mr-1 text-slate-400"></i>${appState.session.shift}</span>
+                            <span><i class="fa-solid fa-calendar-day mr-1 text-slate-400"></i>${formatDateDDMMMYYYY(appState.session.tanggal)}</span>
+                        </div>
+                    `;
+                });
+            } else {
+                btnLogin.classList.remove('hidden');
+                userPill.classList.add('hidden');
+                userPill.classList.remove('flex');
+                navAdmin.classList.add('hidden');
+                navAdmin.classList.remove('flex');
+                lockIcons.forEach(ic => ic.classList.remove('hidden'));
+            }
+        }
+
+        // =========================================================================
+        // 7. DASHBOARD REPORT, 4 INTERACTIVE CARDS & CHART PER TYPE BOX
+        // =========================================================================
+        function getReportPeriodLabel() {
+            const startVal = document.getElementById('report-start-date')?.value || getTodayWIBISO();
+            const endVal = document.getElementById('report-end-date')?.value || startVal;
+            return startVal === endVal
+                ? formatDateDDMMMYYYY(startVal)
+                : `${formatDateDDMMMYYYY(startVal)} s/d ${formatDateDDMMMYYYY(endVal)}`;
+        }
+
+        function populateStaticFilters() {
+            const startInput = document.getElementById('report-start-date');
+            const endInput = document.getElementById('report-end-date');
+            const today = getTodayWIBISO();
+
+            if (startInput) startInput.value = today;
+            if (endInput) endInput.value = today;
 
             document.getElementById('report-boxtype')?.addEventListener('change', updateReportViews);
+            startInput?.addEventListener('change', () => {
+                if (endInput && endInput.value < startInput.value) endInput.value = startInput.value;
+                fetchAndDisplayReport();
+            });
+            endInput?.addEventListener('change', () => {
+                if (startInput && endInput.value < startInput.value) startInput.value = endInput.value;
+                fetchAndDisplayReport();
+            });
+        }
+
+        function resetFilterToToday() {
+            const today = getTodayWIBISO();
+            const startInput = document.getElementById('report-start-date');
+            const endInput = document.getElementById('report-end-date');
+            if (startInput) startInput.value = today;
+            if (endInput) endInput.value = today;
+            fetchAndDisplayReport();
         }
 
         async function fetchAndDisplayReport() {
-            const month = document.getElementById('report-month').value;
-            const year = document.getElementById('report-year').value;
+            const startDate = document.getElementById('report-start-date')?.value || getTodayWIBISO();
+            const endDate = document.getElementById('report-end-date')?.value || startDate;
             const btn = document.getElementById('view-report-btn');
+            const origHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memuat...</span>';
 
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memuat...</span>';
-            }
+            const res = await callBackendAPI('getReport', { startDate, endDate });
 
-            const res = await callBackendAPI('getReportData', { year, month });
+            btn.disabled = false;
+            btn.innerHTML = origHTML;
 
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-rotate"></i><span>Muat Ulang Data</span>';
-            }
-
-            if (res.status === 'success' && res.data) {
+            if (res.status === 'success') {
                 appState.reportData = res.data;
-                const boxFilter = document.getElementById('report-boxtype');
-                const prevFilter = boxFilter.value;
-                const allTypes = Array.from(new Set([...appState.boxTypes, ...(res.data.boxTypes || [])])).sort();
-
-                boxFilter.innerHTML = '<option value="all">Semua Tipe Box</option>';
-                allTypes.forEach(t => boxFilter.add(new Option(t, t)));
-                if (prevFilter === 'all' || allTypes.includes(prevFilter)) {
-                    boxFilter.value = prevFilter;
+                if (Array.isArray(res.planItems)) {
+                    appState.planItems = res.planItems;
                 }
-
-                const periodBadge = document.getElementById('table-period-badge');
-                if (periodBadge) {
-                    periodBadge.textContent = `${MONTHS_ID[parseInt(month, 10) - 1]} ${year}`;
+                if (Array.isArray(res.data.boxTypes) && res.data.boxTypes.length > 0) {
+                    const merged = new Set([...appState.boxTypes, ...res.data.boxTypes]);
+                    appState.boxTypes = Array.from(merged).sort();
+                    populateBoxDropdowns();
+                    renderAdminLists();
                 }
-
                 updateReportViews();
             } else {
                 showToast('error', res.message || 'Gagal memuat data laporan.');
@@ -1346,16 +1360,19 @@
         function updateReportViews() {
             if (!appState.reportData) return;
             const selectedBoxType = document.getElementById('report-boxtype').value;
+
+            document.getElementById('table-period-badge').textContent = getReportPeriodLabel();
             updateSummaryCards(selectedBoxType);
             createMainChart(selectedBoxType);
             renderBoxSummaryTable();
+            renderPlanComparison();
         }
 
         function updateSummaryCards(selectedBoxType) {
             const container = document.getElementById('report-summary-cards');
             if (!container) return;
 
-            let totalIn = 0, totalOut = 0, totalDisposal = 0;
+            let totalIn = 0, totalOut = 0, totalDisposal = 0, totalPlanProd = 0;
 
             if (selectedBoxType === 'all' && appState.reportData.summary) {
                 totalIn = appState.reportData.summary.totalIn || 0;
@@ -1371,152 +1388,275 @@
                 });
             }
 
+            (appState.planItems || []).forEach(item => {
+                if (selectedBoxType === 'all' || item.tipeBox === selectedBoxType) {
+                    totalPlanProd += parseInt(item.kebutuhanBox, 10) || 0;
+                }
+            });
+
             container.innerHTML = `
-                <div class="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white rounded-2xl p-5 shadow-sm flex items-center justify-between">
+                <div onclick="openCardDetailModal('in')" class="cursor-pointer bg-gradient-to-br from-emerald-500 to-emerald-700 text-white rounded-2xl p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-bold uppercase tracking-wider text-emerald-100">Total Stock IN</p>
-                        <p class="text-2xl sm:text-3xl font-extrabold mt-1">${totalIn.toLocaleString('id-ID')}</p>
-                        <p class="text-[11px] text-emerald-100 mt-1">Box masuk area FG</p>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Stock IN</p>
+                        <p class="text-2xl font-extrabold mt-1">+${totalIn.toLocaleString('id-ID')}</p>
+                        <p class="text-[10px] text-emerald-100 mt-1 flex items-center gap-1"><i class="fa-solid fa-magnifying-glass-plus"></i> Klik detail type box</p>
                     </div>
-                    <div class="bg-white/20 p-3.5 rounded-2xl">
-                        <i class="fa-solid fa-arrow-down text-2xl"></i>
+                    <div class="bg-white/20 p-3 rounded-xl">
+                        <i class="fa-solid fa-arrow-down text-xl"></i>
                     </div>
                 </div>
 
-                <div class="bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-2xl p-5 shadow-sm flex items-center justify-between">
+                <div onclick="openCardDetailModal('out')" class="cursor-pointer bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-2xl p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-bold uppercase tracking-wider text-orange-100">Total Stock OUT</p>
-                        <p class="text-2xl sm:text-3xl font-extrabold mt-1">${totalOut.toLocaleString('id-ID')}</p>
-                        <p class="text-[11px] text-orange-100 mt-1">Box keluar / pengiriman</p>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-orange-100">Stock OUT</p>
+                        <p class="text-2xl font-extrabold mt-1">-${totalOut.toLocaleString('id-ID')}</p>
+                        <p class="text-[10px] text-orange-100 mt-1 flex items-center gap-1"><i class="fa-solid fa-magnifying-glass-plus"></i> Klik detail type box</p>
                     </div>
-                    <div class="bg-white/20 p-3.5 rounded-2xl">
-                        <i class="fa-solid fa-arrow-up text-2xl"></i>
+                    <div class="bg-white/20 p-3 rounded-xl">
+                        <i class="fa-solid fa-arrow-up text-xl"></i>
                     </div>
                 </div>
 
-                <div onclick="${totalDisposal > 0 ? 'openDisposalDetailModal()' : ''}" class="bg-gradient-to-br from-red-600 to-rose-700 text-white rounded-2xl p-5 shadow-sm flex items-center justify-between ${totalDisposal > 0 ? 'cursor-pointer hover:scale-[1.01] transition' : ''}">
+                <div onclick="openCardDetailModal('plan')" class="cursor-pointer bg-gradient-to-br from-indigo-600 to-blue-900 text-white rounded-2xl p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-bold uppercase tracking-wider text-red-100">Total Disposal (NG)</p>
-                        <p class="text-2xl sm:text-3xl font-extrabold mt-1">${totalDisposal.toLocaleString('id-ID')}</p>
-                        <p class="text-[11px] text-red-100 mt-1">${totalDisposal > 0 ? '<i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Klik untuk detail grafik' : 'Tidak ada box NG'}</p>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Plan Used Prod</p>
+                        <p class="text-2xl font-extrabold mt-1">${totalPlanProd.toLocaleString('id-ID')}</p>
+                        <p class="text-[10px] text-indigo-200 mt-1 flex items-center gap-1"><i class="fa-solid fa-magnifying-glass-plus"></i> Klik detail kebutuhan</p>
                     </div>
-                    <div class="bg-white/20 p-3.5 rounded-2xl">
-                        <i class="fa-solid fa-trash-can text-2xl"></i>
+                    <div class="bg-white/20 p-3 rounded-xl">
+                        <i class="fa-solid fa-industry text-xl"></i>
+                    </div>
+                </div>
+
+                <div onclick="openCardDetailModal('disposal')" class="cursor-pointer bg-gradient-to-br from-red-600 to-rose-700 text-white rounded-2xl p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-red-100">Disposal</p>
+                        <p class="text-2xl font-extrabold mt-1">${totalDisposal.toLocaleString('id-ID')}</p>
+                        <p class="text-[10px] text-red-100 mt-1 flex items-center gap-1"><i class="fa-solid fa-magnifying-glass-plus"></i> Klik detail NG box</p>
+                    </div>
+                    <div class="bg-white/20 p-3 rounded-xl">
+                        <i class="fa-solid fa-trash-can text-xl"></i>
                     </div>
                 </div>
             `;
         }
 
-        function createMainChart(selectedBoxType) {
-            const year = parseInt(document.getElementById('report-year').value, 10);
-            const month = parseInt(document.getElementById('report-month').value, 10);
-            const daysInMonth = new Date(year, month, 0).getDate();
-            const labels = Array.from({ length: daysInMonth }, (_, i) => i + 1);
-            const dataIn = new Array(daysInMonth).fill(0);
-            const dataOut = new Array(daysInMonth).fill(0);
-
-            for (let day = 1; day <= daysInMonth; day++) {
-                const dayData = appState.reportData.daily ? appState.reportData.daily[day] : null;
-                if (dayData) {
-                    if (selectedBoxType === 'all') {
-                        Object.values(dayData).forEach(t => {
-                            dataIn[day - 1] += t.in || 0;
-                            dataOut[day - 1] += t.out || 0;
-                        });
-                    } else if (dayData[selectedBoxType]) {
-                        dataIn[day - 1] = dayData[selectedBoxType].in || 0;
-                        dataOut[day - 1] = dayData[selectedBoxType].out || 0;
-                    }
+        function switchChartMode(mode) {
+            appState.chartMode = mode;
+            const btnPlan = document.getElementById('chart-mode-plan');
+            const btnInOut = document.getElementById('chart-mode-inout');
+            if (btnPlan && btnInOut) {
+                if (mode === 'stock_vs_plan') {
+                    btnPlan.className = 'px-3 py-1.5 rounded-lg bg-blue-900 text-white shadow-sm transition';
+                    btnInOut.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+                } else {
+                    btnInOut.className = 'px-3 py-1.5 rounded-lg bg-blue-900 text-white shadow-sm transition';
+                    btnPlan.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
                 }
             }
+            const selectedBoxType = document.getElementById('report-boxtype')?.value || 'all';
+            createMainChart(selectedBoxType);
+        }
 
+        function createMainChart(selectedBoxType) {
             const canvas = document.getElementById('mainChart');
-            if (!canvas) return;
+            if (!canvas || !appState.reportData) return;
             const ctx = canvas.getContext('2d');
             if (mainChartInstance) mainChartInstance.destroy();
 
-            mainChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels,
-                    datasets: [
-                        { label: 'Stock IN', data: dataIn, backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 4 },
-                        { label: 'Stock OUT', data: dataOut, backgroundColor: 'rgba(249, 115, 22, 0.85)', borderRadius: 4 }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { grid: { display: false } },
-                        y: { beginAtZero: true, ticks: { precision: 0 } }
-                    }
-                }
-            });
-
             const titleEl = document.getElementById('main-chart-title');
-            if (titleEl) {
-                titleEl.textContent = `Aktivitas IN & OUT Harian (${selectedBoxType === 'all' ? 'Semua Tipe Box' : selectedBoxType})`;
+            const subEl = document.getElementById('main-chart-subtitle');
+
+            if (appState.chartMode === 'stock_vs_plan') {
+                const currentMap = getCurrentStockMap();
+                const planMap = {};
+                (appState.planItems || []).forEach(item => {
+                    planMap[item.tipeBox] = (planMap[item.tipeBox] || 0) + (parseInt(item.kebutuhanBox, 10) || 0);
+                });
+
+                let boxes = Array.from(new Set([...Object.keys(currentMap), ...Object.keys(planMap)])).sort();
+                if (selectedBoxType !== 'all') {
+                    boxes = boxes.filter(b => b === selectedBoxType);
+                } else {
+                    const activeBoxes = boxes.filter(b => (currentMap[b] || 0) !== 0 || (planMap[b] || 0) > 0);
+                    if (activeBoxes.length > 0) boxes = activeBoxes;
+                }
+
+                const stockValues = boxes.map(b => currentMap[b] || 0);
+                const planValues = boxes.map(b => planMap[b] || 0);
+
+                mainChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: boxes,
+                        datasets: [
+                            {
+                                label: 'Stock Saat Ini',
+                                data: stockValues,
+                                backgroundColor: stockValues.map((v, i) => v < planValues[i] ? 'rgba(220, 38, 38, 0.85)' : 'rgba(30, 58, 138, 0.88)'),
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Kebutuhan Produksi (Plan)',
+                                data: planValues,
+                                backgroundColor: 'rgba(124, 58, 237, 0.82)',
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: {
+                                callbacks: {
+                                    afterBody: (items) => {
+                                        const idx = items[0].dataIndex;
+                                        const gap = stockValues[idx] - planValues[idx];
+                                        return gap < 0
+                                            ? `Status: MINUS ${Math.abs(gap)} Pcs [waiting return customer]`
+                                            : `Status: OK (Sisa +${gap} Pcs)`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { precision: 0 } }
+                        }
+                    }
+                });
+
+                if (titleEl) titleEl.textContent = 'Perbandingan Stock Saat Ini vs Kebutuhan Produksi (Per Type Box)';
+                if (subEl) subEl.textContent = 'Batang merah menandakan Stock Saat Ini lebih kecil dari Kebutuhan Produksi (Minus / Waiting Return Customer)';
+            } else {
+                const inMap = {};
+                const outMap = {};
+                Object.values(appState.reportData.daily || {}).forEach(dayData => {
+                    Object.entries(dayData).forEach(([box, val]) => {
+                        inMap[box] = (inMap[box] || 0) + (val.in || 0);
+                        outMap[box] = (outMap[box] || 0) + (val.out || 0);
+                    });
+                });
+
+                let boxes = Array.from(new Set([...Object.keys(inMap), ...Object.keys(outMap)])).sort();
+                if (selectedBoxType !== 'all') boxes = boxes.filter(b => b === selectedBoxType);
+
+                mainChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: boxes,
+                        datasets: [
+                            { label: 'Stock IN', data: boxes.map(b => inMap[b] || 0), backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 6 },
+                            { label: 'Stock OUT', data: boxes.map(b => outMap[b] || 0), backgroundColor: 'rgba(249, 115, 22, 0.85)', borderRadius: 6 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'top' } },
+                        scales: {
+                            x: { grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { precision: 0 } }
+                        }
+                    }
+                });
+
+                if (titleEl) titleEl.textContent = 'Perbandingan Total Stock IN vs Stock OUT (Per Type Box)';
+                if (subEl) subEl.textContent = 'Akumulasi pergerakan masuk dan keluar per jenis box pada periode terpilih';
             }
         }
 
-        function openDisposalDetailModal() {
-            openModal('disposalModal');
-            const year = parseInt(document.getElementById('report-year').value, 10);
-            const month = parseInt(document.getElementById('report-month').value, 10);
-            const daysInMonth = new Date(year, month, 0).getDate();
-            const labels = Array.from({ length: daysInMonth }, (_, i) => i + 1);
-            const disposalByType = {};
+        function openCardDetailModal(category) {
+            if (!appState.reportData) return;
+            const selectedBoxType = document.getElementById('report-boxtype')?.value || 'all';
+            const headerEl = document.getElementById('card-detail-header');
+            const iconEl = document.getElementById('card-detail-icon');
+            const titleEl = document.getElementById('card-detail-title');
+            const subEl = document.getElementById('card-detail-subtitle');
+            const totalEl = document.getElementById('card-detail-total');
+            const extraColEl = document.getElementById('card-detail-extra-col');
+            const tbody = document.getElementById('card-detail-tbody');
 
-            (appState.reportData.boxTypes || appState.boxTypes).forEach(t => {
-                disposalByType[t] = new Array(daysInMonth).fill(0);
-            });
+            const config = {
+                in: { title: 'Detail Stock IN per Type Box', sub: 'Rincian box masuk area FG', bg: 'bg-emerald-700', icon: 'fa-arrow-down', extra: 'Persentase' },
+                out: { title: 'Detail Stock OUT per Type Box', sub: 'Rincian box keluar / pengiriman', bg: 'bg-orange-600', icon: 'fa-arrow-up', extra: 'Persentase' },
+                plan: { title: 'Detail Plan Used Prod per Type Box', sub: 'Kebutuhan box & line pemakai', bg: 'bg-blue-900', icon: 'fa-industry', extra: 'Detail Line' },
+                disposal: { title: 'Detail Disposal (NG) per Type Box', sub: 'Rincian box rusak / afkir', bg: 'bg-red-700', icon: 'fa-trash-can', extra: 'Persentase' }
+            }[category];
 
-            for (let day = 1; day <= daysInMonth; day++) {
-                const dayData = appState.reportData.daily ? appState.reportData.daily[day] : null;
-                if (dayData) {
-                    Object.keys(dayData).forEach(boxType => {
-                        if (dayData[boxType].disposal) {
-                            if (!disposalByType[boxType]) disposalByType[boxType] = new Array(daysInMonth).fill(0);
-                            disposalByType[boxType][day - 1] = dayData[boxType].disposal;
-                        }
+            headerEl.className = `${config.bg} text-white px-5 py-4 flex items-center justify-between`;
+            iconEl.className = `fa-solid ${config.icon} text-xl`;
+            titleEl.textContent = config.title;
+            subEl.textContent = config.sub;
+            extraColEl.textContent = config.extra;
+
+            const aggMap = {};
+            const linesMap = {};
+
+            if (category === 'plan') {
+                (appState.planItems || []).forEach(item => {
+                    if (selectedBoxType !== 'all' && item.tipeBox !== selectedBoxType) return;
+                    aggMap[item.tipeBox] = (aggMap[item.tipeBox] || 0) + (parseInt(item.kebutuhanBox, 10) || 0);
+                    if (!linesMap[item.tipeBox]) linesMap[item.tipeBox] = new Set();
+                    if (item.lineMesin && item.lineMesin !== '-') linesMap[item.tipeBox].add(item.lineMesin);
+                });
+            } else {
+                Object.values(appState.reportData.daily || {}).forEach(dayData => {
+                    Object.entries(dayData).forEach(([box, stats]) => {
+                        if (selectedBoxType !== 'all' && box !== selectedBoxType) return;
+                        const val = stats[category] || 0;
+                        if (val > 0) aggMap[box] = (aggMap[box] || 0) + val;
                     });
-                }
+                });
             }
 
-            const datasets = Object.keys(disposalByType)
-                .map((type, idx) => ({
-                    label: type,
-                    data: disposalByType[type],
-                    backgroundColor: CHART_COLORS[idx % CHART_COLORS.length],
-                    borderRadius: 4
-                }))
-                .filter(ds => ds.data.some(v => v > 0));
+            const entries = Object.entries(aggMap).sort((a, b) => b[1] - a[1]);
+            const grandTotal = entries.reduce((sum, [, qty]) => sum + qty, 0);
+            totalEl.textContent = `${grandTotal.toLocaleString('id-ID')} Pcs`;
 
-            const ctx = document.getElementById('disposalChart').getContext('2d');
-            if (disposalChartInstance) disposalChartInstance.destroy();
-            disposalChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: { labels, datasets },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        x: { stacked: true, grid: { display: false } },
-                        y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
-                    }
-                }
-            });
+            if (entries.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400 text-xs sm:text-sm">Tidak ada data transaksi pada kategori ini.</td></tr>`;
+            } else {
+                tbody.innerHTML = entries.map(([box, qty], idx) => {
+                    const extraText = category === 'plan'
+                        ? (Array.from(linesMap[box] || []).join(', ') || '-')
+                        : `${grandTotal > 0 ? ((qty / grandTotal) * 100).toFixed(1) : 0}%`;
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2.5 px-4 text-slate-500 font-medium">${idx + 1}</td>
+                            <td class="py-2.5 px-4 font-bold text-slate-900">${box}</td>
+                            <td class="py-2.5 px-4 text-xs text-slate-600">${extraText}</td>
+                            <td class="py-2.5 px-4 text-right font-extrabold text-slate-900">${qty.toLocaleString('id-ID')}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            openModal('cardDetailModal');
         }
 
         function renderBoxSummaryTable() {
             const tbody = document.getElementById('box-summary-tbody');
             const summaryMap = {};
+            const allKnownBoxes = new Set([
+                ...appState.boxTypes,
+                ...Object.keys(appState.reportData.beginStockByBox || {}),
+                ...Object.keys(appState.reportData.currentStockByBox || {})
+            ]);
+
+            allKnownBoxes.forEach(b => {
+                const beg = (appState.reportData.beginStockByBox && appState.reportData.beginStockByBox[b]) || 0;
+                summaryMap[b] = { begin: beg, in: 0, out: 0, disposal: 0 };
+            });
 
             Object.values(appState.reportData.daily || {}).forEach(dayData => {
                 Object.entries(dayData).forEach(([boxType, stats]) => {
-                    if (!summaryMap[boxType]) summaryMap[boxType] = { in: 0, out: 0, disposal: 0 };
+                    if (!summaryMap[boxType]) {
+                        const beg = (appState.reportData.beginStockByBox && appState.reportData.beginStockByBox[boxType]) || 0;
+                        summaryMap[boxType] = { begin: beg, in: 0, out: 0, disposal: 0 };
+                    }
                     summaryMap[boxType].in += stats.in || 0;
                     summaryMap[boxType].out += stats.out || 0;
                     summaryMap[boxType].disposal += stats.disposal || 0;
@@ -1525,28 +1665,244 @@
 
             const rows = Object.keys(summaryMap).sort();
             if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Belum ada transaksi tercatat pada periode ini.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Belum ada data box tercatat pada periode ini.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = rows.map(box => {
                 const s = summaryMap[box];
-                const net = s.in - s.out - s.disposal;
-                const netClass = net >= 0 ? 'text-emerald-700 bg-emerald-50' : 'text-red-700 bg-red-50';
+                const curr = (appState.reportData.currentStockByBox && appState.reportData.currentStockByBox[box] !== undefined)
+                    ? appState.reportData.currentStockByBox[box]
+                    : (s.begin + s.in - s.out - s.disposal);
+                const currClass = curr > 0 ? 'text-blue-900 bg-blue-50 border border-blue-200' : 'text-red-700 bg-red-50 border border-red-200';
                 return `
                     <tr class="hover:bg-slate-50 transition">
                         <td class="py-3 px-4 font-bold text-slate-800">${box}</td>
+                        <td class="py-3 px-4 text-right font-semibold text-slate-700">${s.begin.toLocaleString('id-ID')}</td>
                         <td class="py-3 px-4 text-right font-semibold text-emerald-700">+${s.in.toLocaleString('id-ID')}</td>
                         <td class="py-3 px-4 text-right font-semibold text-orange-700">-${s.out.toLocaleString('id-ID')}</td>
                         <td class="py-3 px-4 text-right font-semibold text-red-700">${s.disposal.toLocaleString('id-ID')}</td>
                         <td class="py-3 px-4 text-right">
-                            <span class="inline-block px-2.5 py-0.5 rounded-lg font-bold text-xs ${netClass}">
-                                ${net >= 0 ? '+' : ''}${net.toLocaleString('id-ID')}
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg font-extrabold text-xs ${currClass}">
+                                ${curr.toLocaleString('id-ID')}
                             </span>
                         </td>
                     </tr>
                 `;
             }).join('');
+        }
+
+        // =========================================================================
+        // 8B. ANALISIS PLAN PRODUKSI (PLAN FINISHING) VS CURRENT STOCK
+        // =========================================================================
+        function handlePlanFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+                    if (!rawRows || rawRows.length === 0) {
+                        showToast('error', 'File Excel kosong atau tidak terbaca.');
+                        return;
+                    }
+
+                    const parsed = [];
+                    rawRows.forEach(row => {
+                        const keys = Object.keys(row);
+                        const findCol = (patterns) => {
+                            const matchedKey = keys.find(k => patterns.some(p => k.toLowerCase().replace(/[^a-z0-9]/g, '').includes(p)));
+                            return matchedKey ? row[matchedKey] : '';
+                        };
+
+                        let rawDate = findCol(['tanggal', 'date', 'tgl', 'schedule']);
+                        let formattedDate = getTodayWIBISO();
+                        if (rawDate instanceof Date && !isNaN(rawDate)) {
+                            const y = rawDate.getFullYear();
+                            const m = String(rawDate.getMonth() + 1).padStart(2, '0');
+                            const d = String(rawDate.getDate()).padStart(2, '0');
+                            formattedDate = `${y}-${m}-${d}`;
+                        } else if (String(rawDate).trim()) {
+                            formattedDate = String(rawDate).trim();
+                        }
+
+                        const lineMesin = String(findCol(['line', 'mesin', 'machine', 'mc']) || '-').trim();
+                        const partNo = String(findCol(['partno', 'kodepart', 'itemcode', 'model']) || '-').trim();
+                        const partName = String(findCol(['partname', 'namapart', 'desc', 'produk']) || '-').trim();
+                        const rawBox = String(findCol(['tipebox', 'typebox', 'box', 'packaging', 'container', 'polybox']) || '').trim().toUpperCase();
+                        const qtyPlan = parseInt(findCol(['qtyplan', 'planqty', 'target', 'qtyprod', 'order']), 10) || 0;
+                        const boxNeedRaw = parseInt(findCol(['kebutuhanbox', 'boxqty', 'qtybox', 'needbox', 'totalbox', 'kebutuhan']), 10) || 0;
+                        const kebutuhanBox = boxNeedRaw > 0 ? boxNeedRaw : qtyPlan;
+
+                        if (rawBox && kebutuhanBox > 0) {
+                            parsed.push({
+                                tanggalPlan: formattedDate,
+                                lineMesin,
+                                partNo,
+                                partName,
+                                tipeBox: rawBox,
+                                qtyPlan,
+                                kebutuhanBox
+                            });
+                        }
+                    });
+
+                    if (parsed.length === 0) {
+                        showToast('error', 'Tidak ditemukan kolom Tipe Box & Kebutuhan Box di file Excel.');
+                        return;
+                    }
+
+                    appState.planItems = parsed;
+                    document.getElementById('btn-save-plan-cloud')?.classList.remove('hidden');
+                    renderPlanComparison();
+                    updateReportViews();
+                    showToast('success', `${parsed.length} jadwal dari "${file.name}" berhasil dimuat!`);
+                } catch (err) {
+                    showToast('error', 'Gagal membaca file Excel: ' + err.message);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function handleAddSinglePlanRow(e) {
+            e.preventDefault();
+            const tanggalPlan = document.getElementById('plan-manual-date').value;
+            const lineInput = document.getElementById('plan-manual-part').value.trim();
+            const tipeBox = document.getElementById('plan-manual-box').value;
+            const qtyPlan = parseInt(document.getElementById('plan-manual-qtypart').value, 10) || 0;
+            const kebutuhanBox = parseInt(document.getElementById('plan-manual-boxqty').value, 10) || 0;
+
+            if (!tipeBox || kebutuhanBox <= 0) return;
+
+            appState.planItems.push({
+                tanggalPlan,
+                lineMesin: lineInput,
+                partNo: lineInput,
+                partName: '-',
+                tipeBox,
+                qtyPlan,
+                kebutuhanBox
+            });
+
+            document.getElementById('btn-save-plan-cloud')?.classList.remove('hidden');
+            document.getElementById('plan-manual-boxqty').value = '';
+            renderPlanComparison();
+            updateReportViews();
+            showToast('success', `Kebutuhan ${tipeBox} (${kebutuhanBox} Box) ditambahkan ke analisis.`);
+        }
+
+        async function savePlanToCloud() {
+            if (!appState.planItems.length) return;
+            const btn = document.getElementById('btn-save-plan-cloud');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan...</span>';
+
+            const res = await callBackendAPI('saveProductionPlan', {
+                replaceExisting: true,
+                items: appState.planItems
+            });
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i><span>Simpan Plan ke Sheets</span>';
+
+            if (res.status === 'success') {
+                showToast('success', res.message);
+            } else {
+                showToast('error', res.message || 'Gagal menyimpan Plan ke Google Sheets.');
+            }
+        }
+
+        function clearPlanItems() {
+            appState.planItems = [];
+            document.getElementById('plan-excel-input').value = '';
+            renderPlanComparison();
+            updateReportViews();
+            showToast('info', 'Tabel analisis Plan direset.');
+        }
+
+        function getCurrentStockMap() {
+            const map = {};
+            appState.boxTypes.forEach(b => { map[b] = 0; });
+            if (appState.reportData && appState.reportData.currentStockByBox) {
+                Object.entries(appState.reportData.currentStockByBox).forEach(([box, val]) => {
+                    map[box] = val;
+                });
+            }
+            return map;
+        }
+
+        function renderPlanComparison() {
+            const availTbody = document.getElementById('plan-box-availability-tbody');
+            const overallBadge = document.getElementById('plan-overall-badge');
+            if (!availTbody) return;
+
+            if (!appState.planItems || appState.planItems.length === 0) {
+                if (overallBadge) {
+                    overallBadge.textContent = 'Belum Ada Data Plan';
+                    overallBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700';
+                }
+                availTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs sm:text-sm">Upload file <strong>Plan Finishing.xlsx</strong> atau tambahkan kebutuhan box manual di atas untuk mengecek kecukupan stok.</td></tr>`;
+                return;
+            }
+
+            const currentMap = getCurrentStockMap();
+            const needByBox = {};
+            const linesByBox = {};
+
+            appState.planItems.forEach(item => {
+                needByBox[item.tipeBox] = (needByBox[item.tipeBox] || 0) + (parseInt(item.kebutuhanBox, 10) || 0);
+                if (!linesByBox[item.tipeBox]) linesByBox[item.tipeBox] = new Set();
+                if (item.lineMesin && item.lineMesin !== '-') {
+                    linesByBox[item.tipeBox].add(item.lineMesin);
+                }
+            });
+
+            let shortageCount = 0;
+            const summaryRows = Object.keys(needByBox).sort().map(box => {
+                const curr = currentMap[box] || 0;
+                const need = needByBox[box] || 0;
+                const gap = curr - need;
+                const isMinus = gap < 0;
+                if (isMinus) shortageCount++;
+
+                const lineList = Array.from(linesByBox[box] || []);
+                const lineBadgesHtml = lineList.length > 0
+                    ? lineList.map(ln => `<span class="inline-block bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-semibold px-2 py-0.5 rounded-md mr-1 mb-1">${ln}</span>`).join('')
+                    : '<span class="text-xs text-slate-400">-</span>';
+
+                return `
+                    <tr class="${isMinus ? 'bg-red-50/70' : 'hover:bg-slate-50'} transition">
+                        <td class="py-3 px-4 font-bold text-slate-900">${box}</td>
+                        <td class="py-3 px-4 text-right font-bold text-blue-900">${curr.toLocaleString('id-ID')}</td>
+                        <td class="py-3 px-4 text-right font-bold text-purple-800">${need.toLocaleString('id-ID')}</td>
+                        <td class="py-3 px-4 text-right font-extrabold ${isMinus ? 'text-red-700' : 'text-emerald-700'}">${gap >= 0 ? '+' : ''}${gap.toLocaleString('id-ID')}</td>
+                        <td class="py-3 px-4">${lineBadgesHtml}</td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold ${isMinus ? 'bg-red-600 text-white' : 'bg-emerald-100 text-emerald-800'}">
+                                <i class="fa-solid ${isMinus ? 'fa-clock' : 'fa-circle-check'}"></i>
+                                ${isMinus ? 'Minus [waiting return customer]' : 'OK'}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            availTbody.innerHTML = summaryRows;
+
+            if (overallBadge) {
+                if (shortageCount > 0) {
+                    overallBadge.textContent = `${shortageCount} Type Box Minus [waiting return customer]`;
+                    overallBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-red-600 text-white';
+                } else {
+                    overallBadge.textContent = 'SEMUA TYPE BOX OK';
+                    overallBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-600 text-white';
+                }
+            }
         }
 
         // =========================================================================
@@ -1562,9 +1918,7 @@
                 selectEl.add(new Option(`${item.label} (${item.phone})`, item.phone));
                 if (idx === 0 && phoneInput) phoneInput.value = item.phone;
             });
-            if (appState.waRecipients.length > 0) {
-                selectEl.selectedIndex = 1;
-            }
+            if (appState.waRecipients.length > 0) selectEl.selectedIndex = 1;
         }
 
         function onSelectWaRecipient() {
@@ -1581,21 +1935,33 @@
                 return;
             }
 
-            const monthIdx = parseInt(document.getElementById('report-month').value, 10) - 1;
-            const year = document.getElementById('report-year').value;
             const selectedBoxType = document.getElementById('report-boxtype').value;
-            const periodLabel = `${MONTHS_ID[monthIdx]} ${year}`;
+            const periodLabel = getReportPeriodLabel();
             const todayFormatted = formatDateDDMMMYYYY(getTodayWIBISO());
 
             let totalIn = 0, totalOut = 0, totalDisposal = 0;
+            let totalBegin = 0, currentStock = 0;
             const perBoxLines = [];
             const summaryMap = {};
+
+            if (appState.reportData) {
+                const allBoxes = new Set([
+                    ...Object.keys(appState.reportData.beginStockByBox || {}),
+                    ...Object.keys(appState.reportData.currentStockByBox || {})
+                ]);
+                allBoxes.forEach(box => {
+                    if (selectedBoxType !== 'all' && box !== selectedBoxType) return;
+                    const beg = (appState.reportData.beginStockByBox && appState.reportData.beginStockByBox[box]) || 0;
+                    summaryMap[box] = { begin: beg, in: 0, out: 0, disposal: 0 };
+                    totalBegin += beg;
+                });
+            }
 
             if (appState.reportData && appState.reportData.daily) {
                 Object.values(appState.reportData.daily).forEach(dayData => {
                     Object.entries(dayData).forEach(([box, val]) => {
                         if (selectedBoxType !== 'all' && box !== selectedBoxType) return;
-                        if (!summaryMap[box]) summaryMap[box] = { in: 0, out: 0, disposal: 0 };
+                        if (!summaryMap[box]) summaryMap[box] = { begin: 0, in: 0, out: 0, disposal: 0 };
                         summaryMap[box].in += val.in || 0;
                         summaryMap[box].out += val.out || 0;
                         summaryMap[box].disposal += val.disposal || 0;
@@ -1608,7 +1974,11 @@
 
             Object.keys(summaryMap).sort().forEach(box => {
                 const s = summaryMap[box];
-                perBoxLines.push(`• *${box}*: IN ${s.in} | OUT ${s.out} | NG ${s.disposal}`);
+                const curr = (appState.reportData && appState.reportData.currentStockByBox && appState.reportData.currentStockByBox[box] !== undefined)
+                    ? appState.reportData.currentStockByBox[box]
+                    : (s.begin + s.in - s.out - s.disposal);
+                currentStock += curr;
+                perBoxLines.push(`• *${box}*: Awal ${s.begin} | IN ${s.in} | OUT ${s.out} | NG ${s.disposal} | *Stok: ${curr}*`);
             });
 
             const reporter = appState.session ? `${appState.session.user} (${appState.session.shift})` : 'Dashboard Public';
@@ -1622,10 +1992,12 @@
                 `Update  : ${todayFormatted} (WIB)`,
                 `Pelapor : ${reporter}`,
                 `------------------------------------`,
-                `*RINGKASAN TOTAL:*`,
-                `📥 Total Stock IN  : *${totalIn.toLocaleString('id-ID')} Pcs*`,
-                `📤 Total Stock OUT : *${totalOut.toLocaleString('id-ID')} Pcs*`,
+                `*RINGKASAN STOK:*`,
+                `🏭 Begin Stock     : *${totalBegin.toLocaleString('id-ID')} Pcs*`,
+                `📥 Total Stock IN  : *+${totalIn.toLocaleString('id-ID')} Pcs*`,
+                `📤 Total Stock OUT : *-${totalOut.toLocaleString('id-ID')} Pcs*`,
                 `🗑️ Total Disposal  : *${totalDisposal.toLocaleString('id-ID')} Pcs*`,
+                `📦 *Current Stock  : ${currentStock.toLocaleString('id-ID')} Pcs*`,
                 ``,
                 `*RINCIAN PER TIPE BOX:*`,
                 perBoxLines.length > 0 ? perBoxLines.join('\n') : '_Belum ada transaksi_',
@@ -1704,7 +2076,6 @@
         }
 
         function setupFormListeners() {
-            // Submit Stock IN & Stock OUT
             [
                 { formId: 'stock-in-form', type: 'in', action: 'submitStockIn' },
                 { formId: 'stock-out-form', type: 'out', action: 'submitStockOut' }
@@ -1720,9 +2091,7 @@
                     document.querySelectorAll(`#items-container-${type} .item-row`).forEach(row => {
                         const boxVal = row.querySelector('.box-type')?.value;
                         const qtyVal = parseInt(row.querySelector('.qty')?.value, 10);
-                        if (boxVal && qtyVal > 0) {
-                            items.push({ type: boxVal, qty: qtyVal });
-                        }
+                        if (boxVal && qtyVal > 0) items.push({ type: boxVal, qty: qtyVal });
                     });
 
                     if (items.length === 0) {
@@ -1759,7 +2128,6 @@
                 });
             });
 
-            // Kompresi Multi-Gambar Disposal
             document.getElementById('disposal-photo')?.addEventListener('change', async (e) => {
                 const files = Array.from(e.target.files || []);
                 const gridEl = document.getElementById('image-preview-grid');
@@ -1796,7 +2164,6 @@
                 }
             });
 
-            // Submit Form Disposal
             document.getElementById('disposal-form')?.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (!appState.session) return openLoginModal();
@@ -1912,48 +2279,6 @@
             });
         }
 
-        function compressImage(file, callback) {
-            const MAX_WIDTH = 800;
-            const QUALITY = 0.7;
-            const statusEl = document.getElementById('compression-status');
-            const previewEl = document.getElementById('image-preview');
-
-            statusEl.textContent = 'Mengompres foto bukti...';
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = (event) => {
-                const img = new Image();
-                img.src = event.target.result;
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    let width = img.width;
-                    let height = img.height;
-                    if (width > MAX_WIDTH) {
-                        height = Math.round((height * MAX_WIDTH) / width);
-                        width = MAX_WIDTH;
-                    }
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    const dataUrl = canvas.toDataURL('image/jpeg', QUALITY);
-                    previewEl.src = dataUrl;
-                    previewEl.classList.remove('hidden');
-
-                    const origKB = (file.size / 1024).toFixed(1);
-                    const compKB = ((dataUrl.length * 0.75) / 1024).toFixed(1);
-                    statusEl.textContent = `Terkompresi: ${origKB} KB → ${compKB} KB`;
-
-                    callback({
-                        name: file.name.replace(/\.[^/.]+$/, '') + '.jpg',
-                        mimeType: 'image/jpeg',
-                        base64: dataUrl.split(',')[1]
-                    });
-                };
-            };
-        }
-
         // =========================================================================
         // 11. MODUL QR SCANNER (NEXT DEVELOPMENT READY)
         // =========================================================================
@@ -1968,8 +2293,7 @@
                 appState.qrStream.getTracks().forEach(track => track.stop());
                 appState.qrStream = null;
             }
-            const videoEl = document.getElementById('qr-video-preview');
-            videoEl.classList.add('hidden');
+            document.getElementById('qr-video-preview').classList.add('hidden');
             document.getElementById('qr-camera-placeholder').classList.remove('hidden');
             closeModal('qrScannerModal');
         }
@@ -2077,6 +2401,7 @@
 
             const res = await callBackendAPI('addMasterUser', { name });
             if (res.status === 'success') {
+                if (!appState.users.includes(name)) appState.users.push(name);
                 input.value = '';
                 populateUserDropdowns();
                 renderAdminLists();
@@ -2094,9 +2419,7 @@
 
             const res = await callBackendAPI('addMasterBox', { boxType });
             if (res.status === 'success') {
-                if (!appState.boxTypes.includes(boxType)) {
-                    appState.boxTypes.push(boxType);
-                }
+                if (!appState.boxTypes.includes(boxType)) appState.boxTypes.push(boxType);
                 input.value = '';
                 populateBoxDropdowns();
                 renderAdminLists();
