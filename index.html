@@ -191,8 +191,8 @@
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
                     <div>
-                        <h3 id="main-chart-title" class="text-sm sm:text-lg font-bold text-slate-900">Pareto Stock Saat Ini vs Kebutuhan Produksi (Top 10 Minus)</h3>
-                        <p id="main-chart-subtitle" class="text-[11px] sm:text-xs text-slate-500">Diurutkan dari stok paling minus (shortage terbesar) • Geser atau klik navigasi per 10 item</p>
+                        <h3 id="main-chart-title" class="text-sm sm:text-lg font-bold text-slate-900">Pareto Stok vs Plan (Top 10)</h3>
+                        <p id="main-chart-subtitle" class="text-[11px] sm:text-xs text-slate-500">Merah = Kekurangan Box (Waiting Return Customer) • Hijau = Sisa Stok Aman • Klik batang / arahkan kursor untuk detail</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-bold">
@@ -1862,10 +1862,14 @@
             if (appState.chartMode === 'stock_vs_plan') {
                 const currentMap = getCurrentStockMap();
                 const planMap = {};
+                const linesMap = {};
                 (appState.planItems || []).forEach(item => {
                     const qty = parseInt(item.kebutuhanBox, 10) || 0;
-                    if (qty > 0 && item.tipeBox) {
-                        planMap[item.tipeBox] = (planMap[item.tipeBox] || 0) + qty;
+                    const boxCode = normalizeBoxCode(item.tipeBox);
+                    if (qty > 0 && boxCode) {
+                        planMap[boxCode] = (planMap[boxCode] || 0) + qty;
+                        if (!linesMap[boxCode]) linesMap[boxCode] = new Set();
+                        if (item.lineMesin && item.lineMesin !== '-') linesMap[boxCode].add(item.lineMesin);
                     }
                 });
 
@@ -1888,8 +1892,8 @@
 
                 if (allBoxes.length === 0) {
                     if (wrapper) wrapper.style.height = '220px';
-                    if (titleEl) titleEl.textContent = 'Pareto Stock Saat Ini vs Kebutuhan Produksi (0 Type Box)';
-                    if (subEl) subEl.textContent = 'Belum ada data Plan Used Prod pada periode ini — upload Plan Finishing untuk menampilkan grafik perbandingan';
+                    if (titleEl) titleEl.textContent = 'Pareto Kekurangan / Surplus Box vs Plan (0 Type Box)';
+                    if (subEl) subEl.textContent = 'Belum ada data Plan Used Prod pada periode ini — upload Plan Finishing untuk menampilkan grafik';
                     mainChartInstance = new Chart(ctx, {
                         type: 'bar',
                         data: { labels: ['Belum ada data Plan Used Prod'], datasets: [] },
@@ -1912,6 +1916,7 @@
 
                 const stockValues = pageBoxes.map(b => currentMap[b] || 0);
                 const planValues = pageBoxes.map(b => planMap[b] || 0);
+                const gapValues = pageBoxes.map((b, i) => stockValues[i] - planValues[i]);
 
                 mainChartInstance = new Chart(ctx, {
                     type: 'bar',
@@ -1919,19 +1924,11 @@
                         labels: pageBoxes,
                         datasets: [
                             {
-                                label: 'Stock Saat Ini',
-                                data: stockValues,
-                                backgroundColor: stockValues.map((v, i) => v < planValues[i] ? 'rgba(220, 38, 38, 0.85)' : 'rgba(30, 58, 138, 0.88)'),
-                                borderRadius: 4,
-                                barPercentage: 0.8,
-                                categoryPercentage: 0.85
-                            },
-                            {
-                                label: 'Kebutuhan Produksi (Plan)',
-                                data: planValues,
-                                backgroundColor: 'rgba(124, 58, 237, 0.82)',
-                                borderRadius: 4,
-                                barPercentage: 0.8,
+                                label: 'Selisih Stok (Gap = Stok Saat Ini - Kebutuhan Plan)',
+                                data: gapValues,
+                                backgroundColor: gapValues.map(g => g < 0 ? 'rgba(220, 38, 38, 0.88)' : 'rgba(16, 185, 129, 0.88)'),
+                                borderRadius: 5,
+                                barPercentage: 0.72,
                                 categoryPercentage: 0.85
                             }
                         ]
@@ -1941,24 +1938,40 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'top' },
+                            legend: { display: false },
                             tooltip: {
                                 callbacks: {
+                                    label: (context) => {
+                                        const idx = context.dataIndex;
+                                        const g = gapValues[idx];
+                                        return g < 0
+                                            ? ` KURANG ${Math.abs(g).toLocaleString('id-ID')} Pcs [waiting return customer]`
+                                            : ` AMAN / SURPLUS +${g.toLocaleString('id-ID')} Pcs`;
+                                    },
                                     afterBody: (items) => {
                                         const idx = items[0].dataIndex;
-                                        const gap = stockValues[idx] - planValues[idx];
-                                        return gap < 0
-                                            ? `Status: MINUS ${Math.abs(gap)} Pcs [waiting return customer]`
-                                            : `Status: OK (Sisa +${gap} Pcs)`;
+                                        const box = pageBoxes[idx];
+                                        const lineTxt = Array.from(linesMap[box] || []).join(', ') || '-';
+                                        return [
+                                            `• Stock Saat Ini : ${stockValues[idx].toLocaleString('id-ID')} Pcs`,
+                                            `• Kebutuhan Plan : ${planValues[idx].toLocaleString('id-ID')} Pcs`,
+                                            `• Line Pemakai   : ${lineTxt}`
+                                        ];
                                     }
                                 }
                             }
                         },
                         scales: {
-                            x: { ticks: { precision: 0 } },
+                            x: {
+                                ticks: { precision: 0 },
+                                grid: {
+                                    color: (ctx) => ctx.tick && ctx.tick.value === 0 ? '#0f172a' : '#e2e8f0',
+                                    lineWidth: (ctx) => ctx.tick && ctx.tick.value === 0 ? 2 : 1
+                                }
+                            },
                             y: {
                                 grid: { display: false },
-                                ticks: { autoSkip: false, font: { size: 11, weight: '600' } }
+                                ticks: { autoSkip: false, font: { size: 11, weight: '700' } }
                             }
                         }
                     }
@@ -1966,8 +1979,8 @@
 
                 const startNum = appState.chartPage * pageSize + 1;
                 const endNum = Math.min(allBoxes.length, (appState.chartPage + 1) * pageSize);
-                if (titleEl) titleEl.textContent = `Pareto Stok vs Plan (#${startNum}–${endNum} dari ${allBoxes.length} Type Box)`;
-                if (subEl) subEl.textContent = 'Diurutkan dari stok paling minus (shortage terbesar) • Gunakan tombol Prev/Next atau geser layar';
+                if (titleEl) titleEl.textContent = `Pareto Kekurangan / Surplus Box (#${startNum}–${endNum} dari ${allBoxes.length} Type Box)`;
+                if (subEl) subEl.textContent = 'Merah (kiri) = Kurang / Waiting Return Customer • Hijau (kanan) = Stok Aman • Sentuh/arahkan ke batang untuk rincian';
             } else {
                 const inMap = {};
                 const outMap = {};
@@ -2176,7 +2189,7 @@
         // =========================================================================
         function normalizeBoxCode(raw) {
             let val = String(raw || '').trim().toUpperCase().replace(/\s+/g, ' ');
-            val = val.replace(/^FG\s+(\d+)$/, 'FG-$1');
+            val = val.replace(/^FG[\s-]*(\d+)/, 'FG-$1');
             return val;
         }
 
