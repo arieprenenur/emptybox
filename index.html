@@ -1856,16 +1856,21 @@
 
             const titleEl = document.getElementById('main-chart-title');
             const subEl = document.getElementById('main-chart-subtitle');
+            const sliderControls = document.getElementById('chart-slider-controls');
             const pageSize = appState.chartPageSize;
 
             if (appState.chartMode === 'stock_vs_plan') {
                 const currentMap = getCurrentStockMap();
                 const planMap = {};
                 (appState.planItems || []).forEach(item => {
-                    planMap[item.tipeBox] = (planMap[item.tipeBox] || 0) + (parseInt(item.kebutuhanBox, 10) || 0);
+                    const qty = parseInt(item.kebutuhanBox, 10) || 0;
+                    if (qty > 0 && item.tipeBox) {
+                        planMap[item.tipeBox] = (planMap[item.tipeBox] || 0) + qty;
+                    }
                 });
 
-                let allBoxes = Array.from(new Set([...appState.boxTypes, ...Object.keys(currentMap), ...Object.keys(planMap)]));
+                // Hanya tampilkan Type Box yang benar-benar ada di Plan Used Prod
+                let allBoxes = Object.keys(planMap);
                 if (selectedBoxType !== 'all') {
                     allBoxes = allBoxes.filter(b => b === selectedBoxType);
                 }
@@ -1879,10 +1884,29 @@
                 });
 
                 updateChartSliderUI(allBoxes.length);
+                if (sliderControls) sliderControls.classList.toggle('hidden', allBoxes.length === 0);
+
+                if (allBoxes.length === 0) {
+                    if (wrapper) wrapper.style.height = '220px';
+                    if (titleEl) titleEl.textContent = 'Pareto Stock Saat Ini vs Kebutuhan Produksi (0 Type Box)';
+                    if (subEl) subEl.textContent = 'Belum ada data Plan Used Prod pada periode ini — upload Plan Finishing untuk menampilkan grafik perbandingan';
+                    mainChartInstance = new Chart(ctx, {
+                        type: 'bar',
+                        data: { labels: ['Belum ada data Plan Used Prod'], datasets: [] },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                            scales: { x: { display: false }, y: { grid: { display: false } } }
+                        }
+                    });
+                    return;
+                }
+
                 const pageBoxes = allBoxes.slice(appState.chartPage * pageSize, (appState.chartPage + 1) * pageSize);
 
                 if (wrapper) {
-                    const dynamicHeight = Math.max(320, pageBoxes.length * 36 + 65);
+                    const dynamicHeight = Math.max(300, pageBoxes.length * 36 + 65);
                     wrapper.style.height = `${dynamicHeight}px`;
                 }
 
@@ -1940,7 +1964,7 @@
                     }
                 });
 
-                const startNum = allBoxes.length === 0 ? 0 : appState.chartPage * pageSize + 1;
+                const startNum = appState.chartPage * pageSize + 1;
                 const endNum = Math.min(allBoxes.length, (appState.chartPage + 1) * pageSize);
                 if (titleEl) titleEl.textContent = `Pareto Stok vs Plan (#${startNum}–${endNum} dari ${allBoxes.length} Type Box)`;
                 if (subEl) subEl.textContent = 'Diurutkan dari stok paling minus (shortage terbesar) • Gunakan tombol Prev/Next atau geser layar';
@@ -1949,22 +1973,43 @@
                 const outMap = {};
                 Object.values(appState.reportData.daily || {}).forEach(dayData => {
                     Object.entries(dayData).forEach(([box, val]) => {
-                        inMap[box] = (inMap[box] || 0) + (val.in || 0);
-                        outMap[box] = (outMap[box] || 0) + (val.out || 0);
+                        if ((val.in || 0) > 0 || (val.out || 0) > 0) {
+                            inMap[box] = (inMap[box] || 0) + (val.in || 0);
+                            outMap[box] = (outMap[box] || 0) + (val.out || 0);
+                        }
                     });
                 });
 
-                let allBoxes = Array.from(new Set([...appState.boxTypes, ...Object.keys(inMap), ...Object.keys(outMap)]));
+                let allBoxes = Array.from(new Set([...Object.keys(inMap), ...Object.keys(outMap)]));
                 if (selectedBoxType !== 'all') allBoxes = allBoxes.filter(b => b === selectedBoxType);
 
                 // Pareto aktivitas terbanyak
                 allBoxes.sort((a, b) => ((inMap[b] || 0) + (outMap[b] || 0)) - ((inMap[a] || 0) + (outMap[a] || 0)));
 
                 updateChartSliderUI(allBoxes.length);
+                if (sliderControls) sliderControls.classList.toggle('hidden', allBoxes.length === 0);
+
+                if (allBoxes.length === 0) {
+                    if (wrapper) wrapper.style.height = '220px';
+                    if (titleEl) titleEl.textContent = 'Pareto Stock IN vs OUT (0 Type Box)';
+                    if (subEl) subEl.textContent = 'Belum ada transaksi Stock IN atau Stock OUT pada periode terpilih';
+                    mainChartInstance = new Chart(ctx, {
+                        type: 'bar',
+                        data: { labels: ['Belum ada transaksi IN / OUT pada periode ini'], datasets: [] },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                            scales: { x: { display: false }, y: { grid: { display: false } } }
+                        }
+                    });
+                    return;
+                }
+
                 const pageBoxes = allBoxes.slice(appState.chartPage * pageSize, (appState.chartPage + 1) * pageSize);
 
                 if (wrapper) {
-                    const dynamicHeight = Math.max(320, pageBoxes.length * 36 + 65);
+                    const dynamicHeight = Math.max(300, pageBoxes.length * 36 + 65);
                     wrapper.style.height = `${dynamicHeight}px`;
                 }
 
@@ -1992,7 +2037,7 @@
                     }
                 });
 
-                const startNum = allBoxes.length === 0 ? 0 : appState.chartPage * pageSize + 1;
+                const startNum = appState.chartPage * pageSize + 1;
                 const endNum = Math.min(allBoxes.length, (appState.chartPage + 1) * pageSize);
                 if (titleEl) titleEl.textContent = `Pareto Stock IN vs OUT (#${startNum}–${endNum} dari ${allBoxes.length} Type Box)`;
                 if (subEl) subEl.textContent = 'Diurutkan dari pergerakan box terbanyak per 10 item';
